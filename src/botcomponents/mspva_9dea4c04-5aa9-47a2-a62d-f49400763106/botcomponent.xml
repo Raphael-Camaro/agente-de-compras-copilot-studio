@@ -1,0 +1,15 @@
+<botcomponent schemaname="mspva_9dea4c04-5aa9-47a2-a62d-f49400763106">
+  <category>Testing</category>
+  <componenttype>19</componenttype>
+  <description>Como funciona o checklist de conformidade antes de finalizar a solicitação?</description>
+  <iscustomizable>0</iscustomizable>
+  <name>Como funciona o checklist de conformidade antes de finalizar a solicitação?</name>
+  <parentbotcomponentid>
+    <schemaname>mspva_4c863007-bdc2-485c-a4ee-254d639caf23</schemaname>
+  </parentbotcomponentid>
+  <parentbotid>
+    <schemaname>cam_AgentedeCompras</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>

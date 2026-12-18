@@ -1,0 +1,11 @@
+<botcomponent schemaname="cam_AgentedeCompras.topic.Conformidade">
+  <componenttype>9</componenttype>
+  <description>Checklist de compras antes de gerar o documento — orçamento, cotações e alçada de aprovação — e a confirmação explícita do solicitante.</description>
+  <iscustomizable>0</iscustomizable>
+  <name>Conformidade</name>
+  <parentbotid>
+    <schemaname>cam_AgentedeCompras</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>

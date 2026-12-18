@@ -1,0 +1,11 @@
+<botcomponent schemaname="cam_AgentedeCompras.topic.RevisarEditar">
+  <componenttype>9</componenttype>
+  <description>Ajusta qualquer campo da solicitação a partir de uma frase em linguagem natural, destaca o que mudou e remonta o card.</description>
+  <iscustomizable>0</iscustomizable>
+  <name>Revisar e Editar</name>
+  <parentbotid>
+    <schemaname>cam_AgentedeCompras</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>

@@ -1,0 +1,480 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedcommondataserviceforapps_be97b"
+        },
+        "runtimeSource": "embedded"
+      },
+      "shared_wordonlinebusiness": {
+        "api": {
+          "name": "shared_wordonlinebusiness"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedwordonlinebusiness_02618"
+        },
+        "runtimeSource": "embedded"
+      },
+      "shared_sharepointonline": {
+        "api": {
+          "name": "shared_sharepointonline"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedsharepointonline_e99ce"
+        },
+        "runtimeSource": "embedded"
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "metadata": {
+        "defaultToEmbeddedConnections": true
+      },
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "type": "Request",
+          "kind": "Skills",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "descricao_objeto": {
+                  "description": "Objeto contratado, em 1 a 3 frases",
+                  "title": "descricao_objeto",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "fornecedor_nome": {
+                  "description": "Razao social do fornecedor",
+                  "title": "fornecedor_nome",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "fornecedor_cnpj": {
+                  "description": "CNPJ do fornecedor, somente digitos",
+                  "title": "fornecedor_cnpj",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "numero_proposta": {
+                  "description": "Identificador da proposta do fornecedor",
+                  "title": "numero_proposta",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "valor_total": {
+                  "description": "Valor total da proposta",
+                  "title": "valor_total",
+                  "type": "number",
+                  "x-ms-content-hint": "NUMBER",
+                  "x-ms-dynamically-added": true
+                },
+                "moeda": {
+                  "description": "BRL, USD ou EUR",
+                  "title": "moeda",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "prazo_execucao": {
+                  "description": "Data limite de execucao, ISO yyyy-MM-dd",
+                  "title": "prazo_execucao",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "data_emissao_proposta": {
+                  "description": "Data de emissao da proposta, ISO yyyy-MM-dd",
+                  "title": "data_emissao_proposta",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "condicao_pagamento": {
+                  "description": "Condicao de pagamento acordada",
+                  "title": "condicao_pagamento",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "projeto": {
+                  "description": "Projeto da Contoso ao qual a compra pertence",
+                  "title": "projeto",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "categoria_despesa": {
+                  "description": "Categoria de despesa",
+                  "title": "categoria_despesa",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "centro_custo": {
+                  "description": "Centro de custo, no formato CC-0000 - Nome",
+                  "title": "centro_custo",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "ordem_interna": {
+                  "description": "Ordem interna, opcional",
+                  "title": "ordem_interna",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "origem_pagamento": {
+                  "description": "Matriz ou Local",
+                  "title": "origem_pagamento",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "conta_contabil": {
+                  "description": "Conta contabil derivada da categoria",
+                  "title": "conta_contabil",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "solicitante_nome": {
+                  "description": "Nome de quem esta solicitando",
+                  "title": "solicitante_nome",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "solicitante_area": {
+                  "description": "Area do solicitante",
+                  "title": "solicitante_area",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "solicitante_email": {
+                  "description": "E-mail do solicitante",
+                  "title": "solicitante_email",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "data_solicitacao": {
+                  "description": "Data da solicitacao, ISO yyyy-MM-dd",
+                  "title": "data_solicitacao",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "previsto_orcamento": {
+                  "description": "Sim ou Nao",
+                  "title": "previsto_orcamento",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "justificativa_orcamento": {
+                  "description": "Justificativa quando nao previsto, opcional",
+                  "title": "justificativa_orcamento",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "tres_cotacoes": {
+                  "description": "Sim ou Nao",
+                  "title": "tres_cotacoes",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "alcada_aprovacao": {
+                  "description": "Alcada exigida pelo valor",
+                  "title": "alcada_aprovacao",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "status_conformidade": {
+                  "description": "Resumo do checklist de conformidade",
+                  "title": "status_conformidade",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                }
+              },
+              "required": [
+                "descricao_objeto",
+                "fornecedor_nome",
+                "numero_proposta",
+                "valor_total",
+                "projeto",
+                "categoria_despesa",
+                "centro_custo",
+                "solicitante_nome",
+                "data_solicitacao"
+              ]
+            }
+          },
+          "metadata": {
+            "operationMetadataId": "b8f61c18-7224-4f8a-9c5f-72fbce5df764"
+          }
+        }
+      },
+      "actions": {
+        "Mapas": {
+          "type": "Compose",
+          "inputs": {
+            "moeda": {
+              "BRL": 100000,
+              "USD": 100001,
+              "EUR": 100002
+            },
+            "projeto": {
+              "Projeto Aurora": 100000,
+              "Campanha Verão": 100001,
+              "Modernização Interna": 100002,
+              "Migração de Sistemas": 100003,
+              "Reforma da Sede": 100004,
+              "Manutenção Predial": 100005,
+              "Convenção Anual": 100006,
+              "Feira de Negócios": 100007
+            },
+            "categoria": {
+              "Serviços de terceiros": 100000,
+              "Viagens e estadias": 100001,
+              "Publicidade e marketing": 100002,
+              "Software e assinaturas": 100003,
+              "Manutenção": 100004
+            },
+            "centrocusto": {
+              "CC-1001 · Marketing": 100000,
+              "CC-2002 · TI": 100001,
+              "CC-3003 · Operações": 100002,
+              "CC-4004 · Facilities": 100003,
+              "CC-5005 · Eventos": 100004
+            },
+            "conta": {
+              "500101 — Consultoria PJ": 100000,
+              "500102 — Serviços de eventos": 100001,
+              "500201 — Passagens aéreas": 100002,
+              "500202 — Hospedagem": 100003,
+              "500301 — Mídia paga": 100004,
+              "500302 — Produção gráfica": 100005,
+              "500401 — Licenças de software": 100006,
+              "500501 — Manutenção predial": 100007
+            },
+            "origem": {
+              "Matriz": 100000,
+              "Local": 100001
+            },
+            "alcada": {
+              "Gestor da área": 100000,
+              "Diretoria": 100001,
+              "Comitê de Compras": 100002
+            }
+          },
+          "runAfter": {}
+        },
+        "Add_a_new_row": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "entityName": "cam_solicitacaocompras",
+              "item/cam_alcadaaprovacao": "@outputs('Mapas')?['alcada']?[triggerBody()?['alcada_aprovacao']]",
+              "item/cam_solicitantearea": "@triggerBody()?['solicitante_area']",
+              "item/cam_categoriadespesa": "@outputs('Mapas')?['categoria']?[triggerBody()?['categoria_despesa']]",
+              "item/cam_centrocusto": "@outputs('Mapas')?['centrocusto']?[triggerBody()?['centro_custo']]",
+              "item/cam_fornecedorcnpj": "@triggerBody()?['fornecedor_cnpj']",
+              "item/cam_condicaopagamento": "@triggerBody()?['condicao_pagamento']",
+              "item/cam_contacontabil": "@outputs('Mapas')?['conta']?[triggerBody()?['conta_contabil']]",
+              "item/cam_datasolicitacao": "@if(empty(triggerBody()?['data_solicitacao']), null, triggerBody()?['data_solicitacao'])",
+              "item/cam_solicitanteemail": "@triggerBody()?['solicitante_email']",
+              "item/cam_dataemissaoproposta": "@if(empty(triggerBody()?['data_emissao_proposta']), null, triggerBody()?['data_emissao_proposta'])",
+              "item/cam_fase": 100000,
+              "item/cam_fornecedornome": "@triggerBody()?['fornecedor_nome']",
+              "item/cam_justificativaorcamento": "@triggerBody()?['justificativa_orcamento']",
+              "item/cam_moeda": "@outputs('Mapas')?['moeda']?[triggerBody()?['moeda']]",
+              "item/cam_numeroproposta": "@triggerBody()?['numero_proposta']",
+              "item/cam_descricaoobjeto": "@triggerBody()?['descricao_objeto']",
+              "item/cam_ordeminterna": "@triggerBody()?['ordem_interna']",
+              "item/cam_origempagamento": "@outputs('Mapas')?['origem']?[triggerBody()?['origem_pagamento']]",
+              "item/cam_prazoexecucao": "@if(empty(triggerBody()?['prazo_execucao']), null, triggerBody()?['prazo_execucao'])",
+              "item/cam_previstoorcamento": "@equals(triggerBody()?['previsto_orcamento'], 'Sim')",
+              "item/cam_projeto": "@outputs('Mapas')?['projeto']?[triggerBody()?['projeto']]",
+              "item/cam_solicitantenome": "@triggerBody()?['solicitante_nome']",
+              "item/cam_statusconformidade": "@triggerBody()?['status_conformidade']",
+              "item/cam_trescotacoes": "@equals(triggerBody()?['tres_cotacoes'], 'Sim')",
+              "item/cam_valortotal": "@triggerBody()?['valor_total']"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "CreateRecord",
+              "connectionName": "shared_commondataserviceforapps"
+            }
+          },
+          "runAfter": {
+            "Mapas": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Populate_a_Microsoft_Word_template": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "source": "sites/contoso.sharepoint.com,00000000-0000-0000-0000-000000000000,00000000-0000-0000-0000-000000000000",
+              "drive": "b!SELECIONE-A-SUA-BIBLIOTECA",
+              "file": "SELECIONE-O-SEU-TEMPLATE",
+              "dynamicFileSchema/900001": "@body('Add_a_new_row')?['cam_name']",
+              "dynamicFileSchema/900002": "@triggerBody()?['data_solicitacao']",
+              "dynamicFileSchema/900003": "@triggerBody()?['solicitante_nome']",
+              "dynamicFileSchema/900004": "@triggerBody()?['solicitante_area']",
+              "dynamicFileSchema/900005": "@triggerBody()?['solicitante_email']",
+              "dynamicFileSchema/900006": "@triggerBody()?['descricao_objeto']",
+              "dynamicFileSchema/900007": "@triggerBody()?['fornecedor_nome']",
+              "dynamicFileSchema/900008": "@triggerBody()?['fornecedor_cnpj']",
+              "dynamicFileSchema/900009": "@triggerBody()?['numero_proposta']",
+              "dynamicFileSchema/900010": "@triggerBody()?['data_emissao_proposta']",
+              "dynamicFileSchema/900011": "@formatNumber(triggerBody()?['valor_total'], 'N2', if(equals(triggerBody()?['moeda'], 'BRL'), 'pt-BR', 'en-US'))",
+              "dynamicFileSchema/900012": "@triggerBody()?['moeda']",
+              "dynamicFileSchema/900013": "@triggerBody()?['condicao_pagamento']",
+              "dynamicFileSchema/900014": "@triggerBody()?['prazo_execucao']",
+              "dynamicFileSchema/900015": "@triggerBody()?['projeto']",
+              "dynamicFileSchema/900016": "@triggerBody()?['categoria_despesa']",
+              "dynamicFileSchema/900017": "@triggerBody()?['centro_custo']",
+              "dynamicFileSchema/900018": "@triggerBody()?['conta_contabil']",
+              "dynamicFileSchema/900019": "@triggerBody()?['ordem_interna']",
+              "dynamicFileSchema/900020": "@triggerBody()?['origem_pagamento']",
+              "dynamicFileSchema/900021": "@triggerBody()?['previsto_orcamento']",
+              "dynamicFileSchema/900022": "@triggerBody()?['justificativa_orcamento']",
+              "dynamicFileSchema/900023": "@triggerBody()?['tres_cotacoes']",
+              "dynamicFileSchema/900024": "@triggerBody()?['alcada_aprovacao']",
+              "dynamicFileSchema/900025": "@triggerBody()?['status_conformidade']"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_wordonlinebusiness",
+              "operationId": "CreateFileItem",
+              "connectionName": "shared_wordonlinebusiness"
+            }
+          },
+          "runAfter": {
+            "Add_a_new_row": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "SELECIONE-O-SEU-TEMPLATE": "/Projetos/Camaro Tecnologia/Unidade Salto - SP/Agente de Compras/Modelos/Template-Solicitacao-de-Compra.docx"
+          }
+        },
+        "Create_file": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "dataset": "https://contoso.sharepoint.com/sites/Compras",
+              "folderPath": "/Documentos Compartilhados/Agente de Compras/Solicitacoes",
+              "name": "@{body('Add_a_new_row')?['cam_name']} - @{triggerBody()?['fornecedor_nome']}.docx",
+              "body": "@body('Populate_a_Microsoft_Word_template')"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+              "operationId": "CreateFile",
+              "connectionName": "shared_sharepointonline"
+            }
+          },
+          "runAfter": {
+            "Populate_a_Microsoft_Word_template": [
+              "Succeeded"
+            ]
+          },
+          "runtimeConfiguration": {
+            "contentTransfer": {
+              "transferMode": "Chunked"
+            }
+          }
+        },
+        "Update_a_row": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "entityName": "cam_solicitacaocompras",
+              "recordId": "@body('Add_a_new_row')?['cam_solicitacaocompraid']",
+              "item/cam_linkdocumento": "@concat('https://contoso.sharepoint.com/sites/Compras', replace(body('Create_file')?['Path'], ' ', '%20'), '?web=1')"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "UpdateRecord",
+              "connectionName": "shared_commondataserviceforapps"
+            }
+          },
+          "runAfter": {
+            "Create_file": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Respond_to_the_agent": {
+          "type": "Response",
+          "kind": "Skills",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "numero_solicitacao": {
+                  "title": "numero_solicitacao",
+                  "description": "Numero da solicitacao gerado pelo Dataverse",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "link_documento": {
+                  "title": "link_documento",
+                  "description": "URL do documento Word no SharePoint",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                }
+              },
+              "additionalProperties": {}
+            },
+            "statusCode": 200,
+            "body": {
+              "numero_solicitacao": "@body('Add_a_new_row')?['cam_name']",
+              "link_documento": "@concat('https://contoso.sharepoint.com/sites/Compras', replace(body('Create_file')?['Path'], ' ', '%20'), '?web=1')"
+            }
+          },
+          "runAfter": {
+            "Update_a_row": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "81c94f73-dd52-465c-ad3b-a4686da63cc3"
+          }
+        }
+      },
+      "outputs": {}
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

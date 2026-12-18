@@ -1,0 +1,11 @@
+<botcomponent schemaname="cam_AgentedeCompras.gpt.default">
+  <componenttype>15</componenttype>
+  <description>Lê a proposta comercial do fornecedor em PDF, extrai os dados, completa com o solicitante os campos internos da empresa e gera a solicitação de compra em Word.</description>
+  <iscustomizable>0</iscustomizable>
+  <name>Agente de Compras</name>
+  <parentbotid>
+    <schemaname>cam_AgentedeCompras</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>

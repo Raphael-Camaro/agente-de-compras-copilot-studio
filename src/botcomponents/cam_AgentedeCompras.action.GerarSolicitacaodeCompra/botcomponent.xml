@@ -1,0 +1,10 @@
+<botcomponent schemaname="cam_AgentedeCompras.action.GerarSolicitacaodeCompra">
+  <componenttype>9</componenttype>
+  <iscustomizable>0</iscustomizable>
+  <name>Gerar Solicitacao de Compra</name>
+  <parentbotid>
+    <schemaname>cam_AgentedeCompras</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>

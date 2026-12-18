@@ -1,0 +1,15 @@
+<botcomponent schemaname="mspva_050d555b-dd0e-4416-9d10-7648f3bc46c0">
+  <category>Testing</category>
+  <componenttype>19</componenttype>
+  <description>Enviei um PDF mas o fornecedor não está listado entre os conhecidos. Posso cadastrar um novo fornecedor?</description>
+  <iscustomizable>0</iscustomizable>
+  <name>Enviei um PDF mas o fornecedor não está listado entre os conhecidos. Posso cadastrar um novo fornecedor?</name>
+  <parentbotcomponentid>
+    <schemaname>mspva_4c863007-bdc2-485c-a4ee-254d639caf23</schemaname>
+  </parentbotcomponentid>
+  <parentbotid>
+    <schemaname>cam_AgentedeCompras</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>

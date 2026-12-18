@@ -1,0 +1,8 @@
+<botcomponent_workflowset>
+  <botcomponent_workflow botcomponentid.schemaname="cam_AgentedeCompras.action.GerarSolicitacaodeCompra" workflowid.workflowid="547f7a4c-c49c-f111-b8dd-7ced8db115df">
+    <iscustomizable>1</iscustomizable>
+  </botcomponent_workflow>
+  <botcomponent_workflow botcomponentid.schemaname="cam_AgentedeCompras.topic.GerarDocumento" workflowid.workflowid="547f7a4c-c49c-f111-b8dd-7ced8db115df">
+    <iscustomizable>1</iscustomizable>
+  </botcomponent_workflow>
+</botcomponent_workflowset>

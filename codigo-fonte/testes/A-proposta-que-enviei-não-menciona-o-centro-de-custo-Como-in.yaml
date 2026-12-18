@@ -1,0 +1,7 @@
+kind: EvaluationData
+rows:
+  - source: Manual
+    input: A proposta que enviei não menciona o centro de custo. Como informo esse dado para completar a solicitação?
+
+extensionData:
+  displayOrder: "1787282867233"

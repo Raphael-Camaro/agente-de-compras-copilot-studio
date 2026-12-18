@@ -1,0 +1,14 @@
+kind: TaskDialog
+inputs:
+  - kind: AutomaticTaskInput
+    propertyName: Document_input
+    name: Document_input
+    shouldPromptUser: true
+
+modelDisplayName: ExtrairProposta
+modelDescription: ExtrairProposta
+action:
+  kind: InvokeAIBuilderModelTaskAction
+  aIModelId: 0453d3d6-03ed-49fd-b804-4bec242518bf
+
+outputMode: All

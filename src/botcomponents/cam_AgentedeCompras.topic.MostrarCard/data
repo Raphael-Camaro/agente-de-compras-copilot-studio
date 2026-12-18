@@ -1,0 +1,133 @@
+kind: AdaptiveDialog
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: {}
+  actions:
+    # Porteiro: este tópico só roda quando outro tópico o chama.
+    - kind: ConditionGroup
+      id: cgPorteiroCard
+      conditions:
+        - id: ifChamadoPorOutroTopico
+          condition: =Global.mostrando_card = true
+
+      elseActions:
+        - kind: EndDialog
+          id: endNaoChamado
+
+    # ------------------------------------------------------------------
+    # Marcadores de status: ⬜ pendente, valor preenchido caso contrário
+    # ------------------------------------------------------------------
+    - kind: SetVariable
+      id: st_projeto
+      variable: Global.st_projeto
+      value: =If(Global.projeto = "", "⬜ *pendente*", Global.projeto)
+
+    - kind: SetVariable
+      id: st_categoria
+      variable: Global.st_categoria
+      value: =If(Global.categoria_despesa = "", "⬜ *pendente*", Global.categoria_despesa)
+
+    - kind: SetVariable
+      id: st_centro_custo
+      variable: Global.st_centro_custo
+      value: =If(Global.centro_custo = "", "⬜ *pendente*", Global.centro_custo)
+
+    - kind: SetVariable
+      id: st_conta_contabil
+      variable: Global.st_conta_contabil
+      value: =If(Global.conta_contabil = "", "⬜ *pendente*", Global.conta_contabil)
+
+    - kind: SetVariable
+      id: st_origem_pagamento
+      variable: Global.st_origem_pagamento
+      value: =If(Global.origem_pagamento = "", "⬜ *pendente*", Global.origem_pagamento)
+
+    - kind: SetVariable
+      id: st_ordem_interna
+      variable: Global.st_ordem_interna
+      value: =If(Global.ordem_interna = "", "— não informada *(opcional)*", Global.ordem_interna)
+
+    # Reformata os campos de exibição (podem ter mudado numa edição)
+    - kind: SetVariable
+      id: fmtValor
+      variable: Global.valor_total_fmt
+      value: |-
+        =Trim(Coalesce(Global.moeda, "")) & " " & If(
+          Global.moeda = "BRL",
+          Substitute(Substitute(Substitute(
+            Text(Global.valor_total, "#,##0.00"), ",", "|"), ".", ","), "|", "."),
+          Text(Global.valor_total, "#,##0.00"))
+
+    - kind: SetVariable
+      id: fmtPrazo
+      variable: Global.prazo_execucao_fmt
+      value: |-
+        =With(
+          { d: Trim(Coalesce(Global.prazo_execucao, "")) },
+          If(
+            IsMatch(d, "^\d{4}-\d{2}-\d{2}$"),
+            Mid(d, 9, 2) & "/" & Mid(d, 6, 2) & "/" & Left(d, 4),
+            d
+          )
+        )
+
+    - kind: SetVariable
+      id: fmtCnpj
+      variable: Global.fornecedor_cnpj_fmt
+      value: |-
+        =With(
+          { c: Trim(Coalesce(Global.fornecedor_cnpj, "")) },
+          If(
+            Len(c) = 14,
+            Left(c, 2) & "." & Mid(c, 3, 3) & "." & Mid(c, 6, 3) & "/" & Mid(c, 9, 4) & "-" & Right(c, 2),
+            c
+          )
+        )
+
+    - kind: SendActivity
+      id: msgCard
+      activity: |-
+        **📋 Solicitação de compra — Contoso**
+        Fonte: **{Global.pdf_nome}**
+
+        **🔍 Extraído da proposta do fornecedor**
+        - **Objeto:** {Global.descricao_objeto}
+        - **Fornecedor:** {Global.fornecedor_nome}
+        - **CNPJ:** {Global.fornecedor_cnpj_fmt}
+        - **Nº da proposta:** {Global.numero_proposta}
+        - **Valor total:** {Global.valor_total_fmt}
+        - **Moeda:** {Global.moeda}
+        - **Prazo de execução:** {Global.prazo_execucao_fmt}
+
+        **👤 Informado por você**
+        - **Projeto:** {Global.st_projeto}
+        - **Categoria de despesa:** {Global.st_categoria}
+        - **Centro de custo:** {Global.st_centro_custo}
+        - **Origem de pagamento:** {Global.st_origem_pagamento}
+        - **Ordem interna:** {Global.st_ordem_interna}
+
+        **⚙️ Derivado**
+        - **Conta contábil:** {Global.st_conta_contabil}
+
+    - kind: ConditionGroup
+      id: cgDestaqueAlteracao
+      conditions:
+        - id: ifTemAlteracao
+          condition: =Global.ultimo_campo_alterado <> ""
+          actions:
+            - kind: SendActivity
+              id: msgDestaque
+              activity: |-
+                🔁 **Campo alterado agora:** {Global.ultimo_campo_alterado} → **{Global.ultimo_valor_novo}**
+
+    - kind: SetVariable
+      id: fechaCard
+      variable: Global.mostrando_card
+      value: false
+
+    - kind: EndDialog
+      id: endMostrarCard
+
+inputType: {}
+outputType: {}

@@ -1,0 +1,11 @@
+<botcomponent schemaname="cam_AgentedeCompras.topic.DerivarContaContabil">
+  <componenttype>9</componenttype>
+  <description>Deriva a conta contábil a partir da categoria de despesa escolhida. Auxiliar interno.</description>
+  <iscustomizable>0</iscustomizable>
+  <name>Derivar Conta Contábil</name>
+  <parentbotid>
+    <schemaname>cam_AgentedeCompras</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>

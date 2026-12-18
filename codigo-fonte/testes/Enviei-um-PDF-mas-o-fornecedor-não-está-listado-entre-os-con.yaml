@@ -1,0 +1,7 @@
+kind: EvaluationData
+rows:
+  - source: Manual
+    input: Enviei um PDF mas o fornecedor não está listado entre os conhecidos. Posso cadastrar um novo fornecedor?
+
+extensionData:
+  displayOrder: "1787282867227"

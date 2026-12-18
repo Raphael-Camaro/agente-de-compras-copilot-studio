@@ -1,0 +1,15 @@
+<botcomponent schemaname="mspva_9a85f0db-13f5-40fe-8958-ed21eb3ecdec">
+  <category>Testing</category>
+  <componenttype>19</componenttype>
+  <description>Quero revisar e alterar a categoria de despesa antes de confirmar a geração do documento. Como faço isso?</description>
+  <iscustomizable>0</iscustomizable>
+  <name>Quero revisar e alterar a categoria de despesa antes de confirmar a geração do documento. Como faço isso?</name>
+  <parentbotcomponentid>
+    <schemaname>mspva_4c863007-bdc2-485c-a4ee-254d639caf23</schemaname>
+  </parentbotcomponentid>
+  <parentbotid>
+    <schemaname>cam_AgentedeCompras</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>

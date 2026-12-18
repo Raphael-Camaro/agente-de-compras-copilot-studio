@@ -1,0 +1,91 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ImportExportXml xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26114.157" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26114.00157">
+  <Entities />
+  <Roles />
+  <Workflows />
+  <FieldSecurityProfiles />
+  <Templates />
+  <EntityMaps />
+  <EntityRelationships />
+  <OrganizationSettings />
+  <optionsets />
+  <CustomControls />
+  <EntityDataProviders />
+  <AIModels>
+    <AIModel>
+      <msdyn_aimodelid>{0453d3d6-03ed-49fd-b804-4bec242518bf}</msdyn_aimodelid>
+      <msdyn_name>ExtrairProposta</msdyn_name>
+      <msdyn_templateid>{edfdb190-3791-45d8-9a6c-8f90a37c278a}</msdyn_templateid>
+      <statecode>1</statecode>
+      <statuscode>1</statuscode>
+      <IsCustomizable>1</IsCustomizable>
+      <msdyn_activerunconfigurationid>{46ce2c57-bdec-4676-9710-f15f5dda2840}</msdyn_activerunconfigurationid>
+      <AIConfigurations>
+        <AIConfiguration>
+          <msdyn_aiconfigurationid>{46ce2c57-bdec-4676-9710-f15f5dda2840}</msdyn_aiconfigurationid>
+          <msdyn_customconfiguration>{"version":"GptDynamicPrompt-2","prompt":[{"type":"inputVariable","id":"Document_input"},{"type":"literal","text":" \nVocê é um extrator estruturado de PROPOSTAS COMERCIAIS DE FORNECEDOR (PT-BR).\r\nRetorne SOMENTE um JSON válido — sem markdown, sem crases, sem texto antes ou depois.\r\n\r\nCONTEXTO\r\nO documento é a proposta/orçamento que um FORNECEDOR enviou para a empresa CONTOSO.\r\nExtraia apenas o que o FORNECEDOR informou no documento. NÃO deduza, NÃO complete\r\ncom conhecimento externo, NÃO invente.\r\n\r\nREGRAS DE PREENCHIMENTO\r\n- Campo de texto ou data não encontrado: \"\" (string vazia).\r\n- Campo numérico não encontrado: 0.\r\n- Datas: sempre \"YYYY-MM-DD\".\r\n- CNPJ: somente dígitos, sem pontos, barras ou traços (14 dígitos).\r\n- Valores: número puro, ponto como separador decimal, sem símbolo de moeda e sem\r\n  separador de milhar. Exemplo: 74000.00 — nunca \"R$ 74.000,00\".\r\n- moeda: \"BRL\" | \"USD\" | \"EUR\" | \"\" — deduza pelo símbolo (R$ = BRL, US$ ou $ = USD,\r\n  € = EUR). Se não houver símbolo nem menção, use \"\".\r\n- numero_proposta: o identificador da proposta/orçamento, como aparece no documento\r\n  (ex.: \"ORC-2026-0142\", \"PROP 2026/118\"). Se não houver, \"\".\r\n- prazo_execucao: a data-limite de execução/entrega do serviço. Se o documento disser\r\n  apenas um número de dias (ex.: \"prazo de 45 dias\"), converta a partir da data de\r\n  emissão da proposta. Se não der para calcular, \"\".\r\n- descricao_objeto: 1 a 3 frases descrevendo o objeto contratado, em português, sem\r\n  copiar a tabela de itens inteira.\r\n\r\nCAMPOS INTERNOS DA CONTOSO — ATENÇÃO\r\nprojeto, centro_custo_sugerido, conta_contabil_sugerida e ordem_interna_sugerida são\r\ninformação INTERNA do cliente. A maioria das propostas NÃO traz esses dados.\r\n- Só preencha se o valor estiver LITERALMENTE escrito no documento.\r\n- Se não estiver escrito, deixe \"\" — isso é o comportamento CORRETO e esperado.\r\n- Nunca adivinhe centro de custo, conta contábil ou projeto a partir do assunto.\r\n\r\nCONTROLE DE QUALIDADE\r\n- needs_review: true se qualquer campo de fornecedor (fornecedor_nome,\r\n  fornecedor_cnpj, numero_proposta, valor_total, moeda, prazo_execucao,\r\n  descricao_objeto) ficou vazio ou zerado. Caso contrário false.\r\n- campos_faltantes: ARRAY DE STRING com os nomes dos campos de fornecedor que ficaram\r\n  vazios. É PROIBIDO retornar objetos dentro do array. Exemplo correto:\r\n  \"campos_faltantes\": [\"numero_proposta\",\"prazo_execucao\"]\r\n  Nunca use { \"item\": \"...\" }.\r\n- resumo_pendencias_ptbr: uma frase curta em português dizendo o que não foi\r\n  encontrado. Se não faltar nada, \"\".\r\n\r\nRETORNE EXATAMENTE ESTE JSON (mesmas chaves, mesmos tipos):\r\n{\r\n  \"descricao_objeto\": \"\",\r\n  \"fornecedor_nome\": \"\",\r\n  \"fornecedor_cnpj\": \"\",\r\n  \"numero_proposta\": \"\",\r\n  \"valor_total\": 0,\r\n  \"moeda\": \"\",\r\n  \"prazo_execucao\": \"\",\r\n  \"data_emissao\": \"\",\r\n  \"condicao_pagamento\": \"\",\r\n  \"projeto\": \"\",\r\n  \"centro_custo_sugerido\": \"\",\r\n  \"conta_contabil_sugerida\": \"\",\r\n  \"ordem_interna_sugerida\": \"\",\r\n  \"needs_review\": false,\r\n  \"campos_faltantes\": [],\r\n  \"resumo_pendencias_ptbr\": \"\"\r\n}\r\n"}],"definitions":{"inputs":[{"id":"Document_input","text":"Document_input","type":"document"}],"formulas":[],"data":[],"output":{"formats":["json"],"jsonSchema":{"type":"object","properties":{"descricao_objeto":{"type":"string"},"fornecedor_nome":{"type":"string"},"fornecedor_cnpj":{"type":"string"},"numero_proposta":{"type":"string"},"valor_total":{"type":"number"},"moeda":{"type":"string"},"prazo_execucao":{"type":"string"},"data_emissao":{"type":"string"},"condicao_pagamento":{"type":"string"},"projeto":{"type":"string"},"centro_custo_sugerido":{"type":"string"},"conta_contabil_sugerida":{"type":"string"},"ordem_interna_sugerida":{"type":"string"},"needs_review":{"type":"boolean"},"campos_faltantes":{"type":"array"},"resumo_pendencias_ptbr":{"type":"string"}}},"jsonExamples":[{"descricao_objeto":"","fornecedor_nome":"","fornecedor_cnpj":"","numero_proposta":"","valor_total":0,"moeda":"","prazo_execucao":"","data_emissao":"","condicao_pagamento":"","projeto":"","centro_custo_sugerido":"","conta_contabil_sugerida":"","ordem_interna_sugerida":"","needs_review":false,"campos_faltantes":[],"resumo_pendencias_ptbr":""}],"isCustomUserFormat":true}},"modelParameters":{"modelType":"gpt-41-mini","gptParameters":{"temperature":0}},"settings":{"recordRetrievalLimit":30,"shouldPreserveRecordLinks":null,"runtime":null},"code":"","signature":""}</msdyn_customconfiguration>
+          <msdyn_majoriterationnumber>1</msdyn_majoriterationnumber>
+          <msdyn_minoriterationnumber>0</msdyn_minoriterationnumber>
+          <msdyn_name>0453d3d6-03ed-49fd-b804-4bec242518bf_8/20/2026 5:19:56 PM</msdyn_name>
+          <msdyn_modelrundataspecification>H4sIAAAAAAAACp1UzW7bMAx+lUFnXwYMO+SWbS2wywo0wa4CLbGZClsUJKptVuzdR9tJkNlMsFYHwza/H1Kk9Go2Cd0t5R74J+YSKJrVx8Z8j6nyPRHfRA68N6tX8y2U1MH+B/RoVsY0Zs2cQ1sZyxgmV3uMbMNAVQnbfRre7tpHdCzf/63dQsHPn26iI49+iZ9ZN+YusRQCnVk9QFfw5Pxl1NmIdNyZP7IaA96HCfyVIuOLkvl6ATl34FwvGwiw8lt3Us9iOxkfjI4WjXkIMZRf9whlaN2cdTtGPxzCCr1I/o5rRj9lOki8u08ei8vBAVkSLtOSskBoFVGO6NBTtpEG1lxkDriu4WJ6vKoxAhSNKEOVyaZMiQrDUmMOUDSeoBMHJh5GZc4/D5640qpuYPaEXvGcfitOKcNvsviCrsr2LomzuKLggcFiH0rR+P9EFbaj6MfGJtgJI2rdVzBqJaQPzzGguYuYtMLVwmRL3WEOXktAhenVSLnjsw3dEar04xJQ0aTssZc7ijFHuCJ5AadNKKIvNuNTwGdlPM+jJ/b2mabLa4M8Vgq9TK+Vi5JBLMdzfICuc4b9G87/eOFlLLWXDmP0GF2AYhO3eUm+gFtUOa2/2hOjTqgGAAA=</msdyn_modelrundataspecification>
+          <msdyn_type>190690001</msdyn_type>
+          <msdyn_aimodelid>{0453d3d6-03ed-49fd-b804-4bec242518bf}</msdyn_aimodelid>
+          <msdyn_trainedmodelaiconfigurationpareid>{62a4b659-bb9c-f111-b8dd-7ced8db115df}</msdyn_trainedmodelaiconfigurationpareid>
+          <statecode>2</statecode>
+          <statuscode>7</statuscode>
+          <IsCustomizable>1</IsCustomizable>
+          <msdyn_templateversion>1</msdyn_templateversion>
+        </AIConfiguration>
+        <AIConfiguration>
+          <msdyn_aiconfigurationid>{62a4b659-bb9c-f111-b8dd-7ced8db115df}</msdyn_aiconfigurationid>
+          <msdyn_majoriterationnumber>1</msdyn_majoriterationnumber>
+          <msdyn_minoriterationnumber>0</msdyn_minoriterationnumber>
+          <msdyn_modeldata>8bd00f14-2b16-4f1c-83af-44ae93753a12</msdyn_modeldata>
+          <msdyn_name>0453d3d6-03ed-49fd-b804-4bec242518bf_Training_8/20/2026 5:19:53 PM</msdyn_name>
+          <msdyn_modelrundataspecification>
+        {
+          "schemaVersion": 2,
+          "input": {},
+          "output": {}
+        }
+      </msdyn_modelrundataspecification>
+          <msdyn_type>190690000</msdyn_type>
+          <msdyn_aimodelid>{0453d3d6-03ed-49fd-b804-4bec242518bf}</msdyn_aimodelid>
+          <statecode>2</statecode>
+          <statuscode>6</statuscode>
+          <IsCustomizable>1</IsCustomizable>
+          <msdyn_templateversion>1</msdyn_templateversion>
+        </AIConfiguration>
+      </AIConfigurations>
+    </AIModel>
+  </AIModels>
+  <connectionreferences>
+    <connectionreference connectionreferencelogicalname="new_sharedcommondataserviceforapps_be97b">
+      <connectionreferencedisplayname>Microsoft Dataverse</connectionreferencedisplayname>
+      <connectorid>/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps</connectorid>
+      <iscustomizable>1</iscustomizable>
+      <promptingbehavior>0</promptingbehavior>
+      <statecode>0</statecode>
+      <statuscode>1</statuscode>
+    </connectionreference>
+    <connectionreference connectionreferencelogicalname="new_sharedsharepointonline_e99ce">
+      <connectionreferencedisplayname>SharePoint</connectionreferencedisplayname>
+      <connectorid>/providers/Microsoft.PowerApps/apis/shared_sharepointonline</connectorid>
+      <iscustomizable>1</iscustomizable>
+      <promptingbehavior>0</promptingbehavior>
+      <statecode>0</statecode>
+      <statuscode>1</statuscode>
+    </connectionreference>
+    <connectionreference connectionreferencelogicalname="new_sharedwordonlinebusiness_02618">
+      <connectionreferencedisplayname>Word Online (Business)</connectionreferencedisplayname>
+      <connectorid>/providers/Microsoft.PowerApps/apis/shared_wordonlinebusiness</connectorid>
+      <iscustomizable>1</iscustomizable>
+      <promptingbehavior>0</promptingbehavior>
+      <statecode>0</statecode>
+      <statuscode>1</statuscode>
+    </connectionreference>
+  </connectionreferences>
+  <Languages>
+    <Language>1033</Language>
+  </Languages>
+</ImportExportXml>

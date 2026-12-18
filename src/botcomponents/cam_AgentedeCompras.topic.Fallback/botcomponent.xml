@@ -1,0 +1,11 @@
+<botcomponent schemaname="cam_AgentedeCompras.topic.Fallback">
+  <componenttype>9</componenttype>
+  <description>Esse tópico do sistema é disparado quando o enunciado do usuário não corresponde aos tópicos existentes.</description>
+  <iscustomizable>0</iscustomizable>
+  <name>Fallback</name>
+  <parentbotid>
+    <schemaname>cam_AgentedeCompras</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>

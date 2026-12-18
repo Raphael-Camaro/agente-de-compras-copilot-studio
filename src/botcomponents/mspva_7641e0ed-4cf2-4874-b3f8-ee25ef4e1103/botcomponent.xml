@@ -1,0 +1,15 @@
+<botcomponent schemaname="mspva_7641e0ed-4cf2-4874-b3f8-ee25ef4e1103">
+  <category>Testing</category>
+  <componenttype>19</componenttype>
+  <description>Posso corrigir o valor total extraído do PDF? O número está diferente do que consta no documento.</description>
+  <iscustomizable>0</iscustomizable>
+  <name>Posso corrigir o valor total extraído do PDF? O número está diferente do que consta no documento.</name>
+  <parentbotcomponentid>
+    <schemaname>mspva_4c863007-bdc2-485c-a4ee-254d639caf23</schemaname>
+  </parentbotcomponentid>
+  <parentbotid>
+    <schemaname>cam_AgentedeCompras</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>

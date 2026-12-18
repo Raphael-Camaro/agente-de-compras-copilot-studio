@@ -1,0 +1,11 @@
+<botcomponent schemaname="cam_AgentedeCompras.topic.Politica_jX9opheOhGiyVhyDaRez4">
+  <componenttype>16</componenttype>
+  <description>Política de Compras da Contoso: alçadas de aprovação por valor, regra das três cotações, previsto no orçamento e justificativa, rateio contábil, contas contábeis por categoria de despesa, unidade Matriz ou Local, esteira de 6 fases e perguntas frequentes do processo de compra.</description>
+  <iscustomizable>0</iscustomizable>
+  <name>Politica</name>
+  <parentbotid>
+    <schemaname>cam_AgentedeCompras</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>

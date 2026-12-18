@@ -1,0 +1,368 @@
+kind: AdaptiveDialog
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: {}
+  actions:
+    # Porteiro: só roda quando o tópico principal marca Global.gerando_documento.
+    - kind: ConditionGroup
+      id: cgPorteiroGeracao
+      conditions:
+        - id: ifChamadoPorOutroTopico
+          condition: =Global.gerando_documento = true
+
+      elseActions:
+        - kind: EndDialog
+          id: endNaoChamado
+
+    # Trava de segurança: nunca gerar sem confirmação explícita.
+    - kind: ConditionGroup
+      id: cgTravaConfirmacao
+      conditions:
+        - id: ifNaoConfirmado
+          condition: =Global.confirmado_gerar <> true
+          actions:
+            - kind: SendActivity
+              id: msgSemConfirmacao
+              activity: Não gerei nada — ainda falta a sua confirmação. 🛑
+
+            - kind: SetVariable
+              id: fechaGeracaoSemConfirmar
+              variable: Global.gerando_documento
+              value: false
+
+            - kind: EndDialog
+              id: endSemConfirmacao
+
+    # ------------------------------------------------------------------
+    # Dados do solicitante
+    # Na demo é a persona do roteiro. Depois de validar no ambiente, dá para
+    # trocar por =System.User.DisplayName / =System.User.PrincipalName.
+    # ------------------------------------------------------------------
+    - kind: SetVariable
+      id: setSolicitanteNome
+      variable: Global.solicitante_nome
+      value: Rafael Almeida
+
+    - kind: SetVariable
+      id: setSolicitanteArea
+      variable: Global.solicitante_area
+      value: Marketing
+
+    - kind: SetVariable
+      id: setSolicitanteEmail
+      variable: Global.solicitante_email
+      value: rafael.almeida@contoso.com
+
+    - kind: SetVariable
+      id: setDataSolicitacao
+      variable: Global.data_solicitacao
+      value: =Text(Today(), "yyyy-mm-dd")
+
+    - kind: SendActivity
+      id: msgGerando
+      activity: |-
+        Gerando o documento da solicitação e salvando no SharePoint. Um instante…
+
+    # ------------------------------------------------------------------
+    # ATENÇÃO: trocar flowId pelo GUID real do agent flow
+    # "Gerar Solicitacao de Compra" depois de criá-lo em
+    # Copilot Studio → Fluxos (NUNCA pelo Power Automate).
+    # Os nomes de entrada abaixo têm que bater com os do gatilho
+    # "When an agent calls the flow". Ver progresso-noite.md.
+    # ------------------------------------------------------------------
+    - kind: InvokeFlowAction
+      id: invokeGerarSolicitacao
+      input:
+        binding:
+          categoria_despesa: =Global.categoria_despesa
+          condicao_pagamento: =Global.condicao_pagamento
+          centro_custo: =Global.centro_custo
+          conta_contabil: =Global.conta_contabil
+          data_emissao_proposta: =Global.data_emissao
+          data_solicitacao: =Global.data_solicitacao
+          descricao_objeto: =Global.descricao_objeto
+          fornecedor_cnpj: =Global.fornecedor_cnpj
+          fornecedor_nome: =Global.fornecedor_nome
+          moeda: =Global.moeda
+          numero_proposta: =Global.numero_proposta
+          ordem_interna: =Global.ordem_interna
+          origem_pagamento: =Global.origem_pagamento
+          prazo_execucao: =Global.prazo_execucao
+          projeto: =Global.projeto
+          solicitante_area: =Global.solicitante_area
+          solicitante_email: =Global.solicitante_email
+          solicitante_nome: =Global.solicitante_nome
+          valor_total: =Global.valor_total
+          alcada_aprovacao: =Global.alcada_aprovacao
+          justificativa_orcamento: =Global.justificativa_orcamento
+          previsto_orcamento: =Global.previsto_orcamento
+          status_conformidade: =Global.status_conformidade
+          tres_cotacoes: =Global.tres_cotacoes
+
+      output:
+        binding:
+          numero_solicitacao: Global.numero_solicitacao
+          link_documento: Global.link_documento
+
+      flowId: 547f7a4c-c49c-f111-b8dd-7ced8db115df
+
+    # ------------------------------------------------------------------
+    # Valores de exibicao do card final.
+    # O Adaptive Card NAO guarda o que foi preenchido: rolando a conversa
+    # para tras, o Teams redesenha o card de entrada a partir da definicao
+    # original e as escolhas somem. Por isso o card de saida repete tudo.
+    # ------------------------------------------------------------------
+    - kind: SetVariable
+      id: fmtValorGer
+      variable: Global.valor_total_fmt
+      value: |-
+        =Trim(Coalesce(Global.moeda, "")) & " " & If(
+          Global.moeda = "BRL",
+          Substitute(Substitute(Substitute(
+            Text(Global.valor_total, "#,##0.00"), ",", "|"), ".", ","), "|", "."),
+          Text(Global.valor_total, "#,##0.00"))
+
+    - kind: SetVariable
+      id: fmtCnpjGer
+      variable: Global.fornecedor_cnpj_fmt
+      value: |-
+        =With(
+          { c: Trim(Coalesce(Global.fornecedor_cnpj, "")) },
+          If(
+            Len(c) = 14,
+            Left(c, 2) & "." & Mid(c, 3, 3) & "." & Mid(c, 6, 3) & "/" & Mid(c, 9, 4) & "-" & Right(c, 2),
+            c
+          )
+        )
+
+    - kind: SetVariable
+      id: fmtPrazoGer
+      variable: Global.prazo_execucao_fmt
+      value: |-
+        =With(
+          { d: Trim(Coalesce(Global.prazo_execucao, "")) },
+          If(
+            IsMatch(d, "^\d{4}-\d{2}-\d{2}$"),
+            Mid(d, 9, 2) & "/" & Mid(d, 6, 2) & "/" & Left(d, 4),
+            d
+          )
+        )
+
+    - kind: SetVariable
+      id: fmtDataGer
+      variable: Global.data_solicitacao_fmt
+      value: |-
+        =With(
+          { d: Trim(Coalesce(Global.data_solicitacao, "")) },
+          If(
+            IsMatch(d, "^\d{4}-\d{2}-\d{2}$"),
+            Mid(d, 9, 2) & "/" & Mid(d, 6, 2) & "/" & Left(d, 4),
+            d
+          )
+        )
+
+    - kind: SetVariable
+      id: fmtOrdemGer
+      variable: Global.ordem_interna_fmt
+      value: |-
+        =If(
+          IsBlank(Trim(Coalesce(Global.ordem_interna, ""))),
+          "não informada",
+          Global.ordem_interna)
+
+    - kind: SetVariable
+      id: fmtPagamentoGer
+      variable: Global.condicao_pagamento_fmt
+      value: |-
+        =If(
+          IsBlank(Trim(Coalesce(Global.condicao_pagamento, ""))),
+          "não informada",
+          Global.condicao_pagamento)
+
+    - kind: SetVariable
+      id: temJustificativaGer
+      variable: Global.tem_justificativa
+      value: =Not(IsBlank(Trim(Coalesce(Global.justificativa_orcamento, ""))))
+
+    - kind: SendActivity
+      id: msgGerado
+      activity:
+        attachments:
+          - kind: AdaptiveCardTemplate
+            cardContent: |-
+              ={
+                '$schema': "http://adaptivecards.io/schemas/adaptive-card.json",
+                type: "AdaptiveCard",
+                version: "1.5",
+                msteams: { width: "Full" },
+                body: [
+                  {
+                    type: "Container",
+                    showBorder: true,
+                    roundedCorners: true,
+                    spacing: "None",
+                    items: [
+                      {
+                        type: "ColumnSet",
+                        spacing: "None",
+                        columns: [
+                          {
+                            type: "Column",
+                            width: "auto",
+                            verticalContentAlignment: "Center",
+                            items: [ { type: "TextBlock", text: "✅", size: "Large" } ]
+                          },
+                          {
+                            type: "Column",
+                            width: "stretch",
+                            items: [
+                              { type: "TextBlock", text: "Solicitação de compra criada", weight: "Bolder", wrap: true },
+                              { type: "TextBlock", text: Global.numero_solicitacao, spacing: "None", size: "Large", weight: "Bolder", color: "Accent", wrap: true }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        type: "TextBlock",
+                        separator: true,
+                        spacing: "Medium",
+                        wrap: true,
+                        text: Global.descricao_objeto
+                      },
+                      {
+                        type: "TextBlock",
+                        separator: true,
+                        spacing: "Medium",
+                        size: "Small",
+                        weight: "Bolder",
+                        isSubtle: true,
+                        wrap: true,
+                        text: "PROPOSTA DO FORNECEDOR"
+                      },
+                      {
+                        type: "FactSet",
+                        spacing: "Small",
+                        facts: [
+                          { title: "Fornecedor",           value: Global.fornecedor_nome },
+                          { title: "CNPJ",                 value: Global.fornecedor_cnpj_fmt },
+                          { title: "Número da proposta", value: Global.numero_proposta },
+                          { title: "Valor total",          value: Global.valor_total_fmt },
+                          { title: "Prazo de execução", value: Global.prazo_execucao_fmt },
+                          { title: "Condição de pagamento", value: Global.condicao_pagamento_fmt }
+                        ]
+                      },
+                      {
+                        type: "TextBlock",
+                        separator: true,
+                        spacing: "Medium",
+                        size: "Small",
+                        weight: "Bolder",
+                        isSubtle: true,
+                        wrap: true,
+                        text: "CLASSIFICAÇÃO"
+                      },
+                      {
+                        type: "FactSet",
+                        spacing: "Small",
+                        facts: [
+                          { title: "Projeto",              value: Global.projeto },
+                          { title: "Categoria de despesa", value: Global.categoria_despesa },
+                          { title: "Centro de custo",      value: Global.centro_custo },
+                          { title: "Conta contábil",     value: Global.conta_contabil },
+                          { title: "Origem de pagamento",  value: Global.origem_pagamento },
+                          { title: "Ordem interna",        value: Global.ordem_interna_fmt }
+                        ]
+                      },
+                      {
+                        type: "TextBlock",
+                        separator: true,
+                        spacing: "Medium",
+                        size: "Small",
+                        weight: "Bolder",
+                        isSubtle: true,
+                        wrap: true,
+                        text: "ORÇAMENTO E APROVAÇÃO"
+                      },
+                      {
+                        type: "FactSet",
+                        spacing: "Small",
+                        facts: [
+                          { title: "Previsto no orçamento", value: Global.previsto_orcamento },
+                          { title: "Três cotações",    value: Global.tres_cotacoes },
+                          { title: "Alçada de aprovação", value: Global.alcada_aprovacao },
+                          { title: "Conformidade",           value: Global.status_conformidade }
+                        ]
+                      },
+                      {
+                        type: "TextBlock",
+                        spacing: "Small",
+                        wrap: true,
+                        size: "Small",
+                        isVisible: Global.tem_justificativa,
+                        text: "**Justificativa:** " & Global.justificativa_orcamento
+                      },
+                      {
+                        type: "TextBlock",
+                        separator: true,
+                        spacing: "Medium",
+                        wrap: true,
+                        size: "Small",
+                        isSubtle: true,
+                        text: "Solicitado por " & Global.solicitante_nome & " · " & Global.solicitante_area & " · " & Global.data_solicitacao_fmt
+                      },
+                      {
+                        type: "TextBlock",
+                        spacing: "None",
+                        wrap: true,
+                        size: "Small",
+                        isSubtle: true,
+                        text: "Fase atual: **Solicitação** → segue para **Aprovação**."
+                      }
+                    ]
+                  }
+                ],
+                actions: [
+                  {
+                    type: "Action.OpenUrl",
+                    title: "📁  Abrir a pasta no SharePoint",
+                    url: "https://contoso.sharepoint.com/sites/Compras/Documentos%20Compartilhados/Agente%20de%20Compras/Solicitacoes",
+                    style: "positive"
+                  },
+                  {
+                    type: "Action.OpenUrl",
+                    title: "📄  Abrir o documento",
+                    url: Global.link_documento
+                  }
+                ]
+              }
+
+    - kind: SetVariable
+      id: limpaTemExtracao
+      variable: Global.tem_extracao
+      value: false
+
+    - kind: SetVariable
+      id: limpaConfirmadoGerar
+      variable: Global.confirmado_gerar
+      value: false
+
+    - kind: SetVariable
+      id: limpaUltimoCampoAlterado
+      variable: Global.ultimo_campo_alterado
+      value: ""
+
+    - kind: SetVariable
+      id: fechaGeracao
+      variable: Global.gerando_documento
+      value: false
+
+    - kind: SendActivity
+      id: msgProximaProposta
+      activity: Quando quiser abrir outra solicitação, é só anexar a próxima proposta em PDF. 📎
+
+    - kind: EndDialog
+      id: endGeracao
+
+inputType: {}
+outputType: {}

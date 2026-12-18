@@ -1,0 +1,97 @@
+kind: AdaptiveDialog
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: {}
+  actions:
+    # Porteiro: este tópico só roda quando outro tópico o chama.
+    - kind: ConditionGroup
+      id: cgPorteiroDerivacao
+      conditions:
+        - id: ifChamadoPorOutroTopico
+          condition: =Global.derivando_conta = true
+
+      elseActions:
+        - kind: EndDialog
+          id: endNaoChamado
+
+    - kind: SetVariable
+      id: setCategoriaNorm
+      variable: Topic.categoriaNorm
+      value: =Lower(Trim(Text(Global.categoria_despesa)))
+
+    - kind: ConditionGroup
+      id: cgContaContabil
+      conditions:
+        - id: ifServicosTerceiros
+          condition: =IsMatch(Topic.categoriaNorm, "terceiro|consultor")
+          actions:
+            - kind: SetVariable
+              id: setConta500101
+              variable: Global.conta_contabil
+              value: 500101 — Consultoria PJ
+
+        - id: ifViagens
+          condition: =IsMatch(Topic.categoriaNorm, "viagen|estadia|hosped|passagen")
+          actions:
+            - kind: SetVariable
+              id: setConta500201
+              variable: Global.conta_contabil
+              value: 500201 — Passagens aéreas
+
+        - id: ifPublicidade
+          condition: =IsMatch(Topic.categoriaNorm, "publicidade|marketing|m.dia")
+          actions:
+            - kind: SetVariable
+              id: setConta500301
+              variable: Global.conta_contabil
+              value: 500301 — Mídia paga
+
+        - id: ifSoftware
+          condition: =IsMatch(Topic.categoriaNorm, "software|assinatura|licen")
+          actions:
+            - kind: SetVariable
+              id: setConta500401
+              variable: Global.conta_contabil
+              value: 500401 — Licenças de software
+
+        - id: ifManutencao
+          condition: =IsMatch(Topic.categoriaNorm, "manuten|predial")
+          actions:
+            - kind: SetVariable
+              id: setConta500501
+              variable: Global.conta_contabil
+              value: 500501 — Manutenção predial
+
+      elseActions:
+        - kind: SendActivity
+          id: msgCategoriaDesconhecida
+          activity: |-
+            Não reconheci **{Global.categoria_despesa}** como categoria da Contoso.
+            As válidas são: Serviços de terceiros · Viagens e estadias · Publicidade e marketing · Software e assinaturas · Manutenção
+
+        - kind: Question
+          id: qCategoriaRetry
+          variable: init:Topic.respCategoriaRetry
+          prompt: Qual é a **categoria de despesa**?
+          entity: StringPrebuiltEntity
+
+        - kind: SetVariable
+          id: setCategoriaRetry
+          variable: Global.categoria_despesa
+          value: =Trim(Text(Topic.respCategoriaRetry))
+
+        - kind: ReplaceDialog
+          id: refazDerivacao
+          dialog: cam_AgentedeCompras.topic.DerivarContaContabil
+
+    - kind: SetVariable
+      id: fechaDerivacao
+      variable: Global.derivando_conta
+      value: false
+
+    - kind: EndDialog
+      id: endDerivar
+
+inputType: {}
+outputType: {}

@@ -1,0 +1,491 @@
+kind: AdaptiveDialog
+modelDescription: Abrir uma nova solicitação de compra a partir da proposta comercial do fornecedor em PDF — extrai os 7 campos do fornecedor, pergunta os 5 campos internos da Contoso e deriva a conta contábil.
+beginDialog:
+  kind: OnActivity
+  id: main
+  type: Message
+  condition: =CountRows(System.Activity.Attachments) > 0
+  actions:
+    # ------------------------------------------------------------------
+    # O gatilho ja garante que veio anexo (condition no OnActivity).
+    # Sem anexo o topico nem dispara: "oi" e duvidas de politica ficam
+    # com o orquestrador e com a base de conhecimento.
+    # ------------------------------------------------------------------
+    - kind: SetVariable
+      id: setPdfNome
+      variable: Global.pdf_nome
+      value: =Coalesce(First(System.Activity.Attachments).Name, "proposta.pdf")
+
+    - kind: SendActivity
+      id: msgRecebi
+      activity: |-
+        Recebi **{Global.pdf_nome}**.
+        Vou ler a proposta e extrair os dados do fornecedor. Um instante…
+
+    # ATENÇÃO: trocar aIModelId pelo GUID real do prompt "ExtrairProposta"
+    # depois de criá-lo em Copilot Studio. Ver progresso-noite.md.
+    - kind: InvokeAIBuilderModelAction
+      id: invokeExtrairProposta
+      input:
+        binding:
+          Document_input: =First(System.Activity.Attachments).Content
+
+      output:
+        binding:
+          predictionOutput: Topic.jsonRecord
+
+      aIModelId: 0453d3d6-03ed-49fd-b804-4bec242518bf
+
+    - kind: SetVariable
+      id: setExtracao
+      variable: Topic.extracao
+      value: =Topic.jsonRecord.text
+
+    # --- 7 campos do fornecedor (OCR) ---
+    - kind: SetVariable
+      id: setDescricaoObjeto
+      variable: Global.descricao_objeto
+      value: =Text(ParseJSON(Topic.extracao).descricao_objeto)
+
+    - kind: SetVariable
+      id: setFornecedorNome
+      variable: Global.fornecedor_nome
+      value: =Text(ParseJSON(Topic.extracao).fornecedor_nome)
+
+    - kind: SetVariable
+      id: setFornecedorCnpj
+      variable: Global.fornecedor_cnpj
+      value: =Text(ParseJSON(Topic.extracao).fornecedor_cnpj)
+
+    - kind: SetVariable
+      id: setNumeroProposta
+      variable: Global.numero_proposta
+      value: =Text(ParseJSON(Topic.extracao).numero_proposta)
+
+    - kind: SetVariable
+      id: setValorTotal
+      variable: Global.valor_total
+      value: =Value(ParseJSON(Topic.extracao).valor_total)
+
+    - kind: SetVariable
+      id: setMoeda
+      variable: Global.moeda
+      value: =Upper(Trim(Text(ParseJSON(Topic.extracao).moeda)))
+
+    - kind: SetVariable
+      id: setPrazoExecucao
+      variable: Global.prazo_execucao
+      value: =Text(ParseJSON(Topic.extracao).prazo_execucao)
+
+    # --- contexto extra do documento ---
+    - kind: SetVariable
+      id: setDataEmissao
+      variable: Global.data_emissao
+      value: =Text(ParseJSON(Topic.extracao).data_emissao)
+
+    - kind: SetVariable
+      id: setCondicaoPagamento
+      variable: Global.condicao_pagamento
+      value: =Text(ParseJSON(Topic.extracao).condicao_pagamento)
+
+    # --- sugestões do fornecedor: são só sugestão, não viram rateio ---
+    - kind: SetVariable
+      id: setProjetoSugerido
+      variable: Global.projeto_sugerido
+      value: =Text(ParseJSON(Topic.extracao).projeto)
+
+    - kind: SetVariable
+      id: setCentroCustoSugerido
+      variable: Global.centro_custo_sugerido
+      value: =Text(ParseJSON(Topic.extracao).centro_custo_sugerido)
+
+    - kind: SetVariable
+      id: setOrdemInternaSugerida
+      variable: Global.ordem_interna_sugerida
+      value: =Text(ParseJSON(Topic.extracao).ordem_interna_sugerida)
+
+    - kind: SetVariable
+      id: setResumoPendencias
+      variable: Global.resumo_pendencias
+      value: =Text(ParseJSON(Topic.extracao).resumo_pendencias_ptbr)
+
+    # --- cada PDF recomeça a conversa: zera os campos internos ---
+    - kind: SetVariable
+      id: limpaProjeto
+      variable: Global.projeto
+      value: ""
+
+    - kind: SetVariable
+      id: limpaCategoria
+      variable: Global.categoria_despesa
+      value: ""
+
+    - kind: SetVariable
+      id: limpaCentroCusto
+      variable: Global.centro_custo
+      value: ""
+
+    - kind: SetVariable
+      id: limpaContaContabil
+      variable: Global.conta_contabil
+      value: ""
+
+    - kind: SetVariable
+      id: limpaOrdemInterna
+      variable: Global.ordem_interna
+      value: ""
+
+    - kind: SetVariable
+      id: limpaOrigemPagamento
+      variable: Global.origem_pagamento
+      value: ""
+
+    - kind: SetVariable
+      id: limpaUltimoCampo
+      variable: Global.ultimo_campo_alterado
+      value: ""
+
+    - kind: SetVariable
+      id: limpaUltimoValor
+      variable: Global.ultimo_valor_novo
+      value: ""
+
+    - kind: SetVariable
+      id: limpaConfirmado
+      variable: Global.confirmado_gerar
+      value: false
+
+    # ------------------------------------------------------------------
+    # 2. Um card só: o que veio do PDF, o que falta preencher, e o botão
+    #    que já gera. Sem pergunta solta — dropdown não aceita valor inválido.
+    # ------------------------------------------------------------------
+    - kind: SetVariable
+      id: setValorFmt
+      variable: Global.valor_total_fmt
+      value: |-
+        =Trim(Coalesce(Global.moeda, "")) & " " & If(
+          Global.moeda = "BRL",
+          Substitute(Substitute(Substitute(
+            Text(Global.valor_total, "#,##0.00"), ",", "|"), ".", ","), "|", "."),
+          Text(Global.valor_total, "#,##0.00"))
+
+    - kind: SendActivity
+      id: msgResumoExtracao
+      activity: |-
+        **{Global.fornecedor_nome}** — proposta {Global.numero_proposta}
+        **{Global.valor_total_fmt}** · prazo {Global.prazo_execucao}
+
+        {Global.descricao_objeto}
+
+    - kind: AdaptiveCardPrompt
+      id: cardSolicitacao
+      card: |-
+        {
+          "$schema": "https://adaptivecards.io/schemas/adaptive-card.json",
+          "type": "AdaptiveCard",
+          "version": "1.5",
+          "body": [
+            {
+              "type": "Container",
+              "showBorder": true,
+              "roundedCorners": true,
+              "spacing": "None",
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "Complete a solicitação",
+                  "weight": "Bolder",
+                  "size": "Medium",
+                  "wrap": true
+                },
+                {
+                  "type": "Input.ChoiceSet",
+                  "id": "projeto",
+                  "label": "Projeto",
+                  "isRequired": true,
+                  "errorMessage": "Escolha o projeto",
+                  "placeholder": "Selecione",
+                  "choices": [
+                    {
+                      "title": "Projeto Aurora",
+                      "value": "Projeto Aurora"
+                    },
+                    {
+                      "title": "Campanha Verão",
+                      "value": "Campanha Verão"
+                    },
+                    {
+                      "title": "Modernização Interna",
+                      "value": "Modernização Interna"
+                    },
+                    {
+                      "title": "Migração de Sistemas",
+                      "value": "Migração de Sistemas"
+                    },
+                    {
+                      "title": "Reforma da Sede",
+                      "value": "Reforma da Sede"
+                    },
+                    {
+                      "title": "Manutenção Predial",
+                      "value": "Manutenção Predial"
+                    },
+                    {
+                      "title": "Convenção Anual",
+                      "value": "Convenção Anual"
+                    },
+                    {
+                      "title": "Feira de Negócios",
+                      "value": "Feira de Negócios"
+                    }
+                  ]
+                },
+                {
+                  "type": "Input.ChoiceSet",
+                  "id": "categoria",
+                  "label": "Categoria de despesa",
+                  "isRequired": true,
+                  "errorMessage": "Escolha a categoria",
+                  "placeholder": "Selecione",
+                  "choices": [
+                    {
+                      "title": "Serviços de terceiros",
+                      "value": "Serviços de terceiros"
+                    },
+                    {
+                      "title": "Viagens e estadias",
+                      "value": "Viagens e estadias"
+                    },
+                    {
+                      "title": "Publicidade e marketing",
+                      "value": "Publicidade e marketing"
+                    },
+                    {
+                      "title": "Software e assinaturas",
+                      "value": "Software e assinaturas"
+                    },
+                    {
+                      "title": "Manutenção",
+                      "value": "Manutenção"
+                    }
+                  ]
+                },
+                {
+                  "type": "Input.ChoiceSet",
+                  "id": "centrocusto",
+                  "label": "Centro de custo",
+                  "isRequired": true,
+                  "errorMessage": "Escolha o centro de custo",
+                  "placeholder": "Selecione",
+                  "choices": [
+                    {
+                      "title": "CC-1001 · Marketing",
+                      "value": "CC-1001 · Marketing"
+                    },
+                    {
+                      "title": "CC-2002 · TI",
+                      "value": "CC-2002 · TI"
+                    },
+                    {
+                      "title": "CC-3003 · Operações",
+                      "value": "CC-3003 · Operações"
+                    },
+                    {
+                      "title": "CC-4004 · Facilities",
+                      "value": "CC-4004 · Facilities"
+                    },
+                    {
+                      "title": "CC-5005 · Eventos",
+                      "value": "CC-5005 · Eventos"
+                    }
+                  ]
+                },
+                {
+                  "type": "Input.ChoiceSet",
+                  "id": "origem",
+                  "label": "Origem de pagamento",
+                  "isRequired": true,
+                  "errorMessage": "Escolha a origem",
+                  "value": "Matriz",
+                  "choices": [
+                    {
+                      "title": "Matriz",
+                      "value": "Matriz"
+                    },
+                    {
+                      "title": "Local",
+                      "value": "Local"
+                    }
+                  ]
+                },
+                {
+                  "type": "Input.Toggle",
+                  "id": "previsto",
+                  "title": "Previsto no orçamento do centro de custo",
+                  "valueOn": "sim",
+                  "valueOff": "nao",
+                  "value": "nao"
+                },
+                {
+                  "type": "Input.Text",
+                  "id": "justificativa",
+                  "label": "Justificativa (se não previsto)",
+                  "isMultiline": true,
+                  "placeholder": "Opcional"
+                }
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "type": "Action.Submit",
+              "title": "Gerar solicitação",
+              "style": "positive",
+              "data": {
+                "actionSubmitId": "sc_gerar"
+              }
+            }
+          ]
+        }
+
+      output:
+        binding:
+          actionSubmitId: Topic.actionSubmitId
+          projeto: Topic.projeto
+          categoria: Topic.categoria
+          centrocusto: Topic.centrocusto
+          origem: Topic.origem
+          previsto: Topic.previsto
+          justificativa: Topic.justificativa
+
+      outputType:
+        properties:
+          actionSubmitId: String
+          projeto: String
+          categoria: String
+          centrocusto: String
+          origem: String
+          previsto: String
+          justificativa: String
+
+    # --- o que a pessoa escolheu vira estado global ---
+    - kind: SetVariable
+      id: setProjetoCard
+      variable: Global.projeto
+      value: =Topic.projeto
+
+    - kind: SetVariable
+      id: setCategoriaCard
+      variable: Global.categoria_despesa
+      value: =Topic.categoria
+
+    - kind: SetVariable
+      id: setCentroCustoCard
+      variable: Global.centro_custo
+      value: =Topic.centrocusto
+
+    - kind: SetVariable
+      id: setOrigemCard
+      variable: Global.origem_pagamento
+      value: =Topic.origem
+
+    - kind: SetVariable
+      id: setPrevistoCard
+      variable: Global.previsto_orcamento
+      value: |-
+        =If(
+          Or(
+            Lower(Trim(Text(Topic.previsto))) = "sim",
+            Lower(Trim(Text(Topic.previsto))) = "true",
+            Lower(Trim(Text(Topic.previsto))) = "1"
+          ),
+          "Sim",
+          "Não"
+        )
+
+    - kind: SetVariable
+      id: setJustificativaCard
+      variable: Global.justificativa_orcamento
+      value: =Topic.justificativa
+
+    # Três cotações é trabalho do comprador, não do solicitante: nasce vazio
+    # de propósito e é preenchido na fase seguinte da esteira.
+    - kind: SetVariable
+      id: setTresCotacoes
+      variable: Global.tres_cotacoes
+      value: "Não"
+
+    - kind: SetVariable
+      id: setOrdemInternaVazia
+      variable: Global.ordem_interna
+      value: ""
+
+    # --- derivados: ninguém pergunta, o agente sabe ---
+    - kind: SetVariable
+      id: abreDerivacaoCard
+      variable: Global.derivando_conta
+      value: true
+
+    - kind: BeginDialog
+      id: derivaContaCard
+      dialog: cam_AgentedeCompras.topic.DerivarContaContabil
+
+    - kind: ConditionGroup
+      id: cgAlcadaCard
+      conditions:
+        - id: ifAlcadaGestorCard
+          condition: =Global.valor_total <= 20000
+          actions:
+            - kind: SetVariable
+              id: setAlcadaGestorCard
+              variable: Global.alcada_aprovacao
+              value: Gestor da área
+
+        - id: ifAlcadaDiretoriaCard
+          condition: =Global.valor_total <= 100000
+          actions:
+            - kind: SetVariable
+              id: setAlcadaDiretoriaCard
+              variable: Global.alcada_aprovacao
+              value: Diretoria
+
+      elseActions:
+        - kind: SetVariable
+          id: setAlcadaComiteCard
+          variable: Global.alcada_aprovacao
+          value: Comitê de Compras
+
+    - kind: SetVariable
+      id: setStatusConformidadeCard
+      variable: Global.status_conformidade
+      value: |-
+        =If(
+          Global.previsto_orcamento = "Sim",
+          "✅ Conforme",
+          If(
+            IsBlank(Trim(Global.justificativa_orcamento)),
+            "⚠️ Fora do orçamento — justificativa pendente",
+            "⚠️ Fora do orçamento — com justificativa"
+          )
+        )
+
+    # --- o botão do card já é a confirmação ---
+    - kind: SetVariable
+      id: confirmaPeloCard
+      variable: Global.confirmado_gerar
+      value: true
+
+    - kind: SetVariable
+      id: abreGeracaoCard
+      variable: Global.gerando_documento
+      value: true
+
+    - kind: BeginDialog
+      id: chamaGerarDocumentoCard
+      dialog: cam_AgentedeCompras.topic.GerarDocumento
+
+    - kind: EndDialog
+      id: endMain
+
+inputType: {}
+outputType: {}

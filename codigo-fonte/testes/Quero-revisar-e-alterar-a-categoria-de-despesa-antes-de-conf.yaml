@@ -1,0 +1,7 @@
+kind: EvaluationData
+rows:
+  - source: Manual
+    input: Quero revisar e alterar a categoria de despesa antes de confirmar a geração do documento. Como faço isso?
+
+extensionData:
+  displayOrder: "1787282867231"

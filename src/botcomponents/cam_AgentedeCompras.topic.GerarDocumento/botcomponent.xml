@@ -1,0 +1,11 @@
+<botcomponent schemaname="cam_AgentedeCompras.topic.GerarDocumento">
+  <componenttype>9</componenttype>
+  <description>Chama o agent flow que grava a solicitação no Dataverse, popula o modelo do Word, salva no SharePoint e devolve o número e o link.</description>
+  <iscustomizable>0</iscustomizable>
+  <name>Gerar Documento</name>
+  <parentbotid>
+    <schemaname>cam_AgentedeCompras</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>

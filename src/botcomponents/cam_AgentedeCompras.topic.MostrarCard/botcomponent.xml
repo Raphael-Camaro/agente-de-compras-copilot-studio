@@ -1,0 +1,11 @@
+<botcomponent schemaname="cam_AgentedeCompras.topic.MostrarCard">
+  <componenttype>9</componenttype>
+  <description>Monta e envia o card de revisão com os 13 campos, marcando a origem de cada um e o que ainda está pendente.</description>
+  <iscustomizable>0</iscustomizable>
+  <name>Mostrar Card da Solicitação</name>
+  <parentbotid>
+    <schemaname>cam_AgentedeCompras</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>

@@ -1,0 +1,38 @@
+﻿coluna;nome de exibição;tipo;obrigatoriedade
+cam_alcadaaprovacao;Alçada de aprovação;Picklist;None
+cam_alcadaaprovacaoname;;Virtual;None
+cam_categoriadespesa;Categoria de despesa;Picklist;None
+cam_categoriadespesaname;;Virtual;None
+cam_centrocusto;Centro de custo;Picklist;None
+cam_centrocustoname;;Virtual;None
+cam_condicaopagamento;Condição de pagamento;String;None
+cam_contacontabil;Conta contábil;Picklist;None
+cam_contacontabilname;;Virtual;None
+cam_dataemissaoproposta;Emissão da proposta;DateTime;None
+cam_datasolicitacao;Data da solicitação;DateTime;None
+cam_descricaoobjeto;Objeto;Memo;None
+cam_fase;Fase;Picklist;None
+cam_fasename;;Virtual;None
+cam_fornecedorcnpj;CNPJ;String;None
+cam_fornecedornome;Fornecedor;String;None
+cam_justificativaorcamento;Justificativa;Memo;None
+cam_linkdocumento;Link do documento;String;None
+cam_moeda;Moeda;Picklist;None
+cam_moedaname;;Virtual;None
+cam_name;Número;String;None
+cam_numeroproposta;Nº da proposta;String;None
+cam_ordeminterna;Ordem interna;String;None
+cam_origempagamento;Origem de pagamento;Picklist;None
+cam_origempagamentoname;;Virtual;None
+cam_prazoexecucao;Prazo de execução;DateTime;None
+cam_previstoorcamento;Previsto no orçamento;Boolean;None
+cam_previstoorcamentoname;;Virtual;None
+cam_projeto;Projeto;Picklist;None
+cam_projetoname;;Virtual;None
+cam_solicitantearea;Área;String;None
+cam_solicitanteemail;E-mail;String;None
+cam_solicitantenome;Solicitante;String;None
+cam_statusconformidade;Status da conformidade;String;None
+cam_trescotacoes;Três cotações;Boolean;None
+cam_trescotacoesname;;Virtual;None
+cam_valortotal;Valor total;Decimal;None

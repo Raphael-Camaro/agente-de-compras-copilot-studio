@@ -1,0 +1,4 @@
+kind: KnowledgeSourceConfiguration
+source:
+  kind: SharePointSearchSource
+  site: https://contoso.sharepoint.com/sites/Compras/Documentos%20Compartilhados/Agente%20de%20Compras/Politica

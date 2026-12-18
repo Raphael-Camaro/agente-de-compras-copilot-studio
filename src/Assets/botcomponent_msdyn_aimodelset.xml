@@ -1,0 +1,8 @@
+<botcomponent_msdyn_aimodelset>
+  <botcomponent_msdyn_aimodel botcomponentid.schemaname="cam_AgentedeCompras.action.ExtrairProposta" msdyn_aimodelid.msdyn_aimodelid="0453d3d6-03ed-49fd-b804-4bec242518bf">
+    <iscustomizable>1</iscustomizable>
+  </botcomponent_msdyn_aimodel>
+  <botcomponent_msdyn_aimodel botcomponentid.schemaname="cam_AgentedeCompras.topic.NovaSolicitacao" msdyn_aimodelid.msdyn_aimodelid="0453d3d6-03ed-49fd-b804-4bec242518bf">
+    <iscustomizable>1</iscustomizable>
+  </botcomponent_msdyn_aimodel>
+</botcomponent_msdyn_aimodelset>

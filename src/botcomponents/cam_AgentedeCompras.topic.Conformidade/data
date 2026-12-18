@@ -1,0 +1,155 @@
+kind: AdaptiveDialog
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: {}
+  actions:
+    - kind: ConditionGroup
+      id: cgPorteiroConformidade
+      conditions:
+        - id: ifChamadoPorOutroTopico
+          condition: =Global.checando_conformidade = true
+
+      elseActions:
+        - kind: EndDialog
+          id: endNaoChamado
+
+    - kind: SendActivity
+      id: msgIntroConformidade
+      activity: |-
+        **✅ Checklist de conformidade de compras**
+        Três perguntas rápidas antes de eu gerar o documento.
+
+    - kind: Question
+      id: qPrevistoOrcamento
+      variable: init:Topic.respOrcamento
+      prompt: 1️⃣ Essa compra está **prevista no orçamento** do centro de custo {Global.centro_custo}? (sim / não)
+      entity: StringPrebuiltEntity
+
+    - kind: SetVariable
+      id: setPrevistoOrcamento
+      variable: Global.previsto_orcamento
+      value: |-
+        =If(
+          IsMatch(Lower(Trim(Text(Topic.respOrcamento))), "^(s|si|sim|yes|y|est.|previsto)$"),
+          "Sim",
+          "Não"
+        )
+
+    - kind: ConditionGroup
+      id: cgForaOrcamento
+      conditions:
+        - id: ifForaOrcamento
+          condition: =Global.previsto_orcamento = "Não"
+          actions:
+            - kind: Question
+              id: qJustificativaOrcamento
+              variable: init:Topic.respJustificativa
+              prompt: Como está fora do orçamento, me dê a **justificativa** — ela vai para o documento.
+              entity: StringPrebuiltEntity
+
+            - kind: SetVariable
+              id: setJustificativaOrcamento
+              variable: Global.justificativa_orcamento
+              value: =Trim(Text(Topic.respJustificativa))
+
+      elseActions:
+        - kind: SetVariable
+          id: limpaJustificativaOrcamento
+          variable: Global.justificativa_orcamento
+          value:
+
+    - kind: Question
+      id: qTresCotacoes
+      variable: init:Topic.respCotacoes
+      prompt: 2️⃣ Existem **três cotações** de fornecedores para essa compra? (sim / não)
+      entity: StringPrebuiltEntity
+
+    - kind: SetVariable
+      id: setTresCotacoes
+      variable: Global.tres_cotacoes
+      value: |-
+        =If(
+          IsMatch(Lower(Trim(Text(Topic.respCotacoes))), "^(s|si|sim|yes|y|tem|existem)$"),
+          "Sim",
+          "Não"
+        )
+
+    - kind: ConditionGroup
+      id: cgAlcada
+      conditions:
+        - id: ifAlcadaGestor
+          condition: =Global.valor_total <= 20000
+          actions:
+            - kind: SetVariable
+              id: setAlcadaGestor
+              variable: Global.alcada_aprovacao
+              value: Gestor da área
+
+        - id: ifAlcadaDiretoria
+          condition: =Global.valor_total <= 100000
+          actions:
+            - kind: SetVariable
+              id: setAlcadaDiretoria
+              variable: Global.alcada_aprovacao
+              value: Diretoria
+
+      elseActions:
+        - kind: SetVariable
+          id: setAlcadaComite
+          variable: Global.alcada_aprovacao
+          value: Comitê de Compras
+
+    - kind: SetVariable
+      id: setStatusConformidade
+      variable: Global.status_conformidade
+      value: |-
+        =If(
+          And(Global.previsto_orcamento = "Sim", Global.tres_cotacoes = "Sim"),
+          "✅ Conforme",
+          "⚠️ Conforme com ressalvas"
+        )
+
+    - kind: SendActivity
+      id: msgResumoConformidade
+      activity:
+        text:
+          - |-
+            **🔎 Conformidade — resultado**
+            - **Previsto no orçamento:** {Global.previsto_orcamento}
+            - **Três cotações:** {Global.tres_cotacoes}
+            - **Alçada de aprovação:** {Global.alcada_aprovacao} *(pelo valor de {Global.valor_total_fmt})*
+            - **Status:** {Global.status_conformidade}
+
+            A solicitação nasce na fase **Solicitação** da esteira e segue para **Aprovação**.
+        attachments:
+          - kind: AdaptiveCardTemplate
+            cardContent: |-
+              {
+                "type": "AdaptiveCard",
+                "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                "version": "1.0",
+                "body": []
+              }
+
+    - kind: Question
+      id: qConfirmarGeracao
+      variable: init:Topic.respConfirmacao
+      prompt: Posso **gerar o documento** da solicitação e salvar no SharePoint? (sim / não)
+      entity: StringPrebuiltEntity
+
+    - kind: SetVariable
+      id: setConfirmadoGerar
+      variable: Global.confirmado_gerar
+      value: =IsMatch(Lower(Trim(Text(Topic.respConfirmacao))), "^(s|si|sim|yes|y|pode|pode gerar|confirmo|gera|gerar|ok)$")
+
+    - kind: SetVariable
+      id: fechaConformidade
+      variable: Global.checando_conformidade
+      value: false
+
+    - kind: EndDialog
+      id: endConformidade
+
+inputType: {}
+outputType: {}

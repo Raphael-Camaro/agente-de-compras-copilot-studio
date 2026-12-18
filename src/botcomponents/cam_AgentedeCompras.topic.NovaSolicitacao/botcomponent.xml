@@ -1,0 +1,11 @@
+<botcomponent schemaname="cam_AgentedeCompras.topic.NovaSolicitacao">
+  <componenttype>9</componenttype>
+  <description>Recebe a proposta do fornecedor em PDF, extrai os dados, coleta os campos internos da Contoso e conduz até a geração do documento.</description>
+  <iscustomizable>0</iscustomizable>
+  <name>Nova Solicitação de Compra</name>
+  <parentbotid>
+    <schemaname>cam_AgentedeCompras</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>

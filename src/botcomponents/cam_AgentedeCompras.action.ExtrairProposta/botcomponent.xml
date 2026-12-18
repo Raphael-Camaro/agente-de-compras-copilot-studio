@@ -1,0 +1,10 @@
+<botcomponent schemaname="cam_AgentedeCompras.action.ExtrairProposta">
+  <componenttype>9</componenttype>
+  <iscustomizable>0</iscustomizable>
+  <name>ExtrairProposta</name>
+  <parentbotid>
+    <schemaname>cam_AgentedeCompras</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>

@@ -1,0 +1,11 @@
+<botcomponent schemaname="cam_AgentedeCompras.topic.OnError">
+  <componenttype>9</componenttype>
+  <description>Esse tópico do sistema é desencadeado quando o agente encontra um erro. Ao usar o painel de chat de teste, a descrição completa do erro é exibida.</description>
+  <iscustomizable>0</iscustomizable>
+  <name>Se houver erro</name>
+  <parentbotid>
+    <schemaname>cam_AgentedeCompras</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>

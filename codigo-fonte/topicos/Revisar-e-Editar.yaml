@@ -1,0 +1,549 @@
+kind: AdaptiveDialog
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: {}
+  actions:
+    # Porteiro: só roda quando o tópico principal marca Global.editando.
+    - kind: ConditionGroup
+      id: cgPorteiroEdicao
+      conditions:
+        - id: ifChamadoPorOutroTopico
+          condition: =Global.editando = true
+
+      elseActions:
+        - kind: EndDialog
+          id: endNaoChamado
+
+    # ------------------------------------------------------------------
+    # 1. A frase: ou já veio do tópico principal, ou perguntamos agora
+    # ------------------------------------------------------------------
+    - kind: ConditionGroup
+      id: cgTemFrase
+      conditions:
+        - id: ifJaTemFrase
+          condition: =Global.frase_ajuste <> ""
+          actions:
+            - kind: SetVariable
+              id: usaFraseRecebida
+              variable: Topic.frase
+              value: =Trim(Text(Global.frase_ajuste))
+
+            - kind: SetVariable
+              id: consomeFrase
+              variable: Global.frase_ajuste
+              value: ""
+
+      elseActions:
+        - kind: Question
+          id: qFrase
+          variable: init:Topic.respFrase
+          prompt: |-
+            O que você quer corrigir? Pode falar do seu jeito.
+            Exemplos: *o prazo é 45 dias, não 30* · *o centro de custo é CC-2002* · *o valor certo é 68.000*
+          entity: StringPrebuiltEntity
+
+        - kind: SetVariable
+          id: usaFrasePerguntada
+          variable: Topic.frase
+          value: =Trim(Text(Topic.respFrase))
+
+    - kind: SetVariable
+      id: setFraseNorm
+      variable: Topic.fraseNorm
+      value: =Lower(Trim(Text(Topic.frase)))
+
+    # Primeiro número que aparece na frase — usado nos campos numéricos e no prazo
+    - kind: SetVariable
+      id: setNumeroNaFrase
+      variable: Topic.numeroNaFrase
+      value: |-
+        =Coalesce(
+          Match(Topic.fraseNorm, "[0-9]+([\.,][0-9]+)*").FullMatch,
+          ""
+        )
+
+    # ------------------------------------------------------------------
+    # 2. Qual campo a pessoa quer mudar?
+    # ------------------------------------------------------------------
+    - kind: ConditionGroup
+      id: cgQualCampo
+
+      conditions:
+        # ---------- PRAZO DE EXECUÇÃO ----------
+        - id: editPrazo
+          condition: =IsMatch(Topic.fraseNorm, "prazo|entrega|execu|vencimento|data final|deadline")
+          actions:
+            - kind: ConditionGroup
+              id: cgPrazoEmDias
+              conditions:
+                - id: ifPrazoEmDias
+                  condition: |-
+                    =And(
+                      !IsBlank(Topic.numeroNaFrase),
+                      IsMatch(Topic.fraseNorm, "dia")
+                    )
+                  actions:
+                    - kind: SetVariable
+                      id: setPrazoPorDias
+                      variable: Global.prazo_execucao
+                      value: =Text(DateAdd(Today(), Value(Topic.numeroNaFrase), TimeUnit.Days), "yyyy-mm-dd")
+
+              elseActions:
+                - kind: Question
+                  id: qNovoPrazo
+                  variable: init:Topic.novaData
+                  prompt: "Qual é a nova **data de prazo de execução**? (ex.: 30/09/2026)"
+                  entity: DateTimePrebuiltEntity
+
+                - kind: SetVariable
+                  id: setPrazoPorData
+                  variable: Global.prazo_execucao
+                  value: =Text(Topic.novaData, "yyyy-mm-dd")
+
+            - kind: SetVariable
+              id: marcaPrazo
+              variable: Global.ultimo_campo_alterado
+              value: Prazo de execução
+
+            - kind: SetVariable
+              id: marcaPrazoValor
+              variable: Global.ultimo_valor_novo
+              value: =Global.prazo_execucao
+
+        # ---------- VALOR TOTAL ----------
+        - id: editValor
+          condition: =IsMatch(Topic.fraseNorm, "valor|pre.o|total|custo total|or.amento")
+          actions:
+            - kind: ConditionGroup
+              id: cgValorNaFrase
+              conditions:
+                - id: ifValorNaFrase
+                  condition: =!IsBlank(Topic.numeroNaFrase)
+                  actions:
+                    - kind: SetVariable
+                      id: setValorDaFrase
+                      variable: Global.valor_total
+                      value: =Value(Topic.numeroNaFrase)
+
+              elseActions:
+                - kind: Question
+                  id: qNovoValor
+                  variable: init:Topic.novoNumero
+                  prompt: "Qual é o **valor total** correto? (somente o número)"
+                  entity: NumberPrebuiltEntity
+
+                - kind: SetVariable
+                  id: setValorPerguntado
+                  variable: Global.valor_total
+                  value: =Topic.novoNumero
+
+            - kind: SetVariable
+              id: marcaValor
+              variable: Global.ultimo_campo_alterado
+              value: Valor total
+
+            - kind: SetVariable
+              id: marcaValorNovo
+              variable: Global.ultimo_valor_novo
+              value: =Text(Global.valor_total, "#,##0.00")
+
+        # ---------- MOEDA ----------
+        - id: editMoeda
+          condition: =IsMatch(Topic.fraseNorm, "moeda|d.lar|real|reais|euro|brl|usd|eur")
+          actions:
+            - kind: ConditionGroup
+              id: cgMoedaNaFrase
+              conditions:
+                - id: ifBRL
+                  condition: =IsMatch(Topic.fraseNorm, "real|reais|brl|r\$")
+                  actions:
+                    - kind: SetVariable
+                      id: setMoedaBRL
+                      variable: Global.moeda
+                      value: BRL
+
+                - id: ifUSD
+                  condition: =IsMatch(Topic.fraseNorm, "d.lar|usd|us\$")
+                  actions:
+                    - kind: SetVariable
+                      id: setMoedaUSD
+                      variable: Global.moeda
+                      value: USD
+
+                - id: ifEUR
+                  condition: =IsMatch(Topic.fraseNorm, "euro|eur")
+                  actions:
+                    - kind: SetVariable
+                      id: setMoedaEUR
+                      variable: Global.moeda
+                      value: EUR
+
+              elseActions:
+                - kind: Question
+                  id: qNovaMoeda
+                  variable: init:Topic.novaMoeda
+                  prompt: "Qual é a **moeda**? (BRL, USD ou EUR)"
+                  entity: StringPrebuiltEntity
+
+                - kind: SetVariable
+                  id: setMoedaPerguntada
+                  variable: Global.moeda
+                  value: =Upper(Trim(Text(Topic.novaMoeda)))
+
+            - kind: SetVariable
+              id: marcaMoeda
+              variable: Global.ultimo_campo_alterado
+              value: Moeda
+
+            - kind: SetVariable
+              id: marcaMoedaNova
+              variable: Global.ultimo_valor_novo
+              value: =Global.moeda
+
+        # ---------- CENTRO DE CUSTO ----------
+        - id: editCentroCusto
+          condition: =IsMatch(Topic.fraseNorm, "centro de custo|centro custo|cc-|rateio")
+          actions:
+            - kind: ConditionGroup
+              id: cgCCnaFrase
+              conditions:
+                - id: ifCCnaFrase
+                  condition: =IsMatch(Topic.fraseNorm, "cc-?[0-9]{4}")
+                  actions:
+                    - kind: SetVariable
+                      id: setCCdaFrase
+                      variable: Global.centro_custo
+                      value: =Upper(Match(Topic.fraseNorm, "cc-?[0-9]{4}").FullMatch)
+
+              elseActions:
+                - kind: Question
+                  id: qNovoCentroCusto
+                  variable: init:Topic.novoCentroCusto
+                  prompt: |-
+                    Qual é o **centro de custo**?
+                    CC-1001 · Marketing | CC-2002 · TI | CC-3003 · Operações | CC-4004 · Facilities | CC-5005 · Eventos
+                  entity: StringPrebuiltEntity
+
+                - kind: SetVariable
+                  id: setCCperguntado
+                  variable: Global.centro_custo
+                  value: =Trim(Text(Topic.novoCentroCusto))
+
+            - kind: SetVariable
+              id: marcaCC
+              variable: Global.ultimo_campo_alterado
+              value: Centro de custo
+
+            - kind: SetVariable
+              id: marcaCCnovo
+              variable: Global.ultimo_valor_novo
+              value: =Global.centro_custo
+
+        # ---------- CATEGORIA DE DESPESA (redireva a conta contábil) ----------
+        - id: editCategoria
+          condition: =IsMatch(Topic.fraseNorm, "categoria|natureza da despesa|tipo de despesa")
+          actions:
+            - kind: Question
+              id: qNovaCategoria
+              variable: init:Topic.novaCategoria
+              prompt: |-
+                Qual é a **categoria de despesa**?
+                Serviços de terceiros · Viagens e estadias · Publicidade e marketing · Software e assinaturas · Manutenção
+              entity: StringPrebuiltEntity
+
+            - kind: SetVariable
+              id: setCategoriaNova
+              variable: Global.categoria_despesa
+              value: =Trim(Text(Topic.novaCategoria))
+
+            - kind: SetVariable
+              id: abreDerivacaoNaEdicao
+              variable: Global.derivando_conta
+              value: true
+
+            - kind: BeginDialog
+              id: rederivaConta
+              dialog: cam_AgentedeCompras.topic.DerivarContaContabil
+
+            - kind: SetVariable
+              id: marcaCategoria
+              variable: Global.ultimo_campo_alterado
+              value: Categoria de despesa
+
+            - kind: SetVariable
+              id: marcaCategoriaNova
+              variable: Global.ultimo_valor_novo
+              value: =Global.categoria_despesa
+
+        # ---------- CONTA CONTÁBIL ----------
+        - id: editContaContabil
+          condition: =IsMatch(Topic.fraseNorm, "conta cont|conta contabil|plano de contas|5001|5002|5003|5004|5005")
+          actions:
+            - kind: Question
+              id: qNovaConta
+              variable: init:Topic.novaConta
+              prompt: |-
+                Qual é a **conta contábil**?
+                500101 — Consultoria PJ · 500102 — Serviços de eventos · 500201 — Passagens aéreas · 500202 — Hospedagem · 500301 — Mídia paga · 500302 — Produção gráfica · 500401 — Licenças de software · 500501 — Manutenção predial
+              entity: StringPrebuiltEntity
+
+            - kind: SetVariable
+              id: setContaNova
+              variable: Global.conta_contabil
+              value: =Trim(Text(Topic.novaConta))
+
+            - kind: SetVariable
+              id: marcaConta
+              variable: Global.ultimo_campo_alterado
+              value: Conta contábil
+
+            - kind: SetVariable
+              id: marcaContaNova
+              variable: Global.ultimo_valor_novo
+              value: =Global.conta_contabil
+
+        # ---------- PROJETO ----------
+        - id: editProjeto
+          condition: =IsMatch(Topic.fraseNorm, "projeto|campanha|obra|conven..o|feira|moderniza|migra|reforma")
+          actions:
+            - kind: Question
+              id: qNovoProjeto
+              variable: init:Topic.novoProjeto
+              prompt: |-
+                Qual é o **projeto**?
+                Projeto Aurora · Campanha Verão · Modernização Interna · Migração de Sistemas · Reforma da Sede · Manutenção Predial · Convenção Anual · Feira de Negócios
+              entity: StringPrebuiltEntity
+
+            - kind: SetVariable
+              id: setProjetoNovo
+              variable: Global.projeto
+              value: =Trim(Text(Topic.novoProjeto))
+
+            - kind: SetVariable
+              id: marcaProjeto
+              variable: Global.ultimo_campo_alterado
+              value: Projeto
+
+            - kind: SetVariable
+              id: marcaProjetoNovo
+              variable: Global.ultimo_valor_novo
+              value: =Global.projeto
+
+        # ---------- ORIGEM DE PAGAMENTO ----------
+        - id: editOrigemPagamento
+          condition: =IsMatch(Topic.fraseNorm, "origem de pagamento|origem pagamento|matriz|local")
+          actions:
+            - kind: SetVariable
+              id: setOrigemNova
+              variable: Global.origem_pagamento
+              value: |-
+                =If(
+                  IsMatch(Topic.fraseNorm, "local"),
+                  "Local",
+                  "Matriz"
+                )
+
+            - kind: SetVariable
+              id: marcaOrigem
+              variable: Global.ultimo_campo_alterado
+              value: Origem de pagamento
+
+            - kind: SetVariable
+              id: marcaOrigemNova
+              variable: Global.ultimo_valor_novo
+              value: =Global.origem_pagamento
+
+        # ---------- ORDEM INTERNA ----------
+        - id: editOrdemInterna
+          condition: =IsMatch(Topic.fraseNorm, "ordem interna|ordem-interna|oi-")
+          actions:
+            - kind: Question
+              id: qNovaOrdemInterna
+              variable: init:Topic.novaOrdemInterna
+              prompt: "Qual é a **ordem interna**? (ou responda *não* para deixar em branco)"
+              entity: StringPrebuiltEntity
+
+            - kind: SetVariable
+              id: setOrdemNova
+              variable: Global.ordem_interna
+              value: |-
+                =If(
+                  IsMatch(Lower(Trim(Text(Topic.novaOrdemInterna))), "^(n|nao|não|no|nenhuma|nenhum|-)$"),
+                  "",
+                  Trim(Text(Topic.novaOrdemInterna))
+                )
+
+            - kind: SetVariable
+              id: marcaOrdem
+              variable: Global.ultimo_campo_alterado
+              value: Ordem interna
+
+            - kind: SetVariable
+              id: marcaOrdemNova
+              variable: Global.ultimo_valor_novo
+              value: =Global.ordem_interna
+
+        # ---------- FORNECEDOR ----------
+        - id: editFornecedor
+          condition: =IsMatch(Topic.fraseNorm, "fornecedor|raz.o social|empresa contratada")
+          actions:
+            - kind: Question
+              id: qNovoFornecedor
+              variable: init:Topic.novoFornecedor
+              prompt: "Qual é o **nome do fornecedor**?"
+              entity: StringPrebuiltEntity
+
+            - kind: SetVariable
+              id: setFornecedorNovo
+              variable: Global.fornecedor_nome
+              value: =Trim(Text(Topic.novoFornecedor))
+
+            - kind: SetVariable
+              id: marcaFornecedor
+              variable: Global.ultimo_campo_alterado
+              value: Fornecedor
+
+            - kind: SetVariable
+              id: marcaFornecedorNovo
+              variable: Global.ultimo_valor_novo
+              value: =Global.fornecedor_nome
+
+        # ---------- CNPJ ----------
+        - id: editCnpj
+          condition: =IsMatch(Topic.fraseNorm, "cnpj|inscri..o")
+          actions:
+            - kind: Question
+              id: qNovoCnpj
+              variable: init:Topic.novoCnpj
+              prompt: "Qual é o **CNPJ** do fornecedor?"
+              entity: StringPrebuiltEntity
+
+            - kind: SetVariable
+              id: setCnpjNovo
+              variable: Global.fornecedor_cnpj
+              value: =Concat(MatchAll(Text(Topic.novoCnpj), "[0-9]"), FullMatch)
+
+            - kind: SetVariable
+              id: marcaCnpj
+              variable: Global.ultimo_campo_alterado
+              value: CNPJ
+
+            - kind: SetVariable
+              id: marcaCnpjNovo
+              variable: Global.ultimo_valor_novo
+              value: =Global.fornecedor_cnpj
+
+        # ---------- NÚMERO DA PROPOSTA ----------
+        - id: editNumeroProposta
+          condition: =IsMatch(Topic.fraseNorm, "n.mero da proposta|numero da proposta|n. da proposta|or.amento n|orc-|prop-")
+          actions:
+            - kind: Question
+              id: qNovoNumeroProposta
+              variable: init:Topic.novoNumeroProposta
+              prompt: "Qual é o **número da proposta**? (ex.: ORC-2026-0142)"
+              entity: StringPrebuiltEntity
+
+            - kind: SetVariable
+              id: setNumeroPropostaNovo
+              variable: Global.numero_proposta
+              value: =Trim(Text(Topic.novoNumeroProposta))
+
+            - kind: SetVariable
+              id: marcaNumeroProposta
+              variable: Global.ultimo_campo_alterado
+              value: Nº da proposta
+
+            - kind: SetVariable
+              id: marcaNumeroPropostaNovo
+              variable: Global.ultimo_valor_novo
+              value: =Global.numero_proposta
+
+        # ---------- OBJETO / DESCRIÇÃO ----------
+        - id: editObjeto
+          condition: =IsMatch(Topic.fraseNorm, "objeto|descri..o|escopo")
+          actions:
+            - kind: Question
+              id: qNovoObjeto
+              variable: init:Topic.novoObjeto
+              prompt: "Qual é a **descrição do objeto** da compra?"
+              entity: StringPrebuiltEntity
+
+            - kind: SetVariable
+              id: setObjetoNovo
+              variable: Global.descricao_objeto
+              value: =Trim(Text(Topic.novoObjeto))
+
+            - kind: SetVariable
+              id: marcaObjeto
+              variable: Global.ultimo_campo_alterado
+              value: Objeto
+
+            - kind: SetVariable
+              id: marcaObjetoNovo
+              variable: Global.ultimo_valor_novo
+              value: =Global.descricao_objeto
+
+      elseActions:
+        - kind: SendActivity
+          id: msgNaoEntendi
+          activity: |-
+            Não identifiquei qual campo você quer mudar 😅
+            Você pode citar: **objeto**, **fornecedor**, **CNPJ**, **nº da proposta**, **valor**,
+            **moeda**, **prazo**, **projeto**, **categoria**, **centro de custo**,
+            **conta contábil**, **ordem interna** ou **origem de pagamento**.
+
+        - kind: ReplaceDialog
+          id: tentaDeNovo
+          dialog: cam_AgentedeCompras.topic.RevisarEditar
+
+    # ------------------------------------------------------------------
+    # 3. Confirma a mudança e remonta o card com o destaque
+    # ------------------------------------------------------------------
+    - kind: SendActivity
+      id: msgAtualizado
+      activity: "✅ Atualizei **{Global.ultimo_campo_alterado}** para **{Global.ultimo_valor_novo}**."
+
+    - kind: SetVariable
+      id: abreCardPosEdicao
+      variable: Global.mostrando_card
+      value: true
+
+    - kind: BeginDialog
+      id: mostraCardPosEdicao
+      dialog: cam_AgentedeCompras.topic.MostrarCard
+
+    # ------------------------------------------------------------------
+    # 4. Mais algum ajuste?
+    # ------------------------------------------------------------------
+    - kind: Question
+      id: qMaisAjustes
+      variable: init:Topic.maisAjustes
+      prompt: "Quer ajustar mais alguma coisa? (sim / não)"
+      entity: StringPrebuiltEntity
+
+    - kind: ConditionGroup
+      id: cgMaisAjustes
+      conditions:
+        - id: ifMaisAjustes
+          condition: =IsMatch(Lower(Trim(Text(Topic.maisAjustes))), "^(s|si|sim|yes|y|quero|mais um|tem sim)$")
+          actions:
+            - kind: ReplaceDialog
+              id: loopEdicao
+              dialog: cam_AgentedeCompras.topic.RevisarEditar
+
+      elseActions:
+        - kind: SendActivity
+          id: msgFimEdicao
+          activity: Perfeito ✅ Vou seguir para a conformidade.
+
+        - kind: SetVariable
+          id: fechaEdicao
+          variable: Global.editando
+          value: false
+
+        - kind: EndDialog
+          id: endEdicao
+
+inputType: {}
+outputType: {}

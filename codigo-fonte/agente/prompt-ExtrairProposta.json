@@ -1,0 +1,116 @@
+{
+  "version": "GptDynamicPrompt-2",
+  "prompt": [
+    {
+      "type": "inputVariable",
+      "id": "Document_input"
+    },
+    {
+      "type": "literal",
+      "text": " \nVocê é um extrator estruturado de PROPOSTAS COMERCIAIS DE FORNECEDOR (PT-BR).\r\nRetorne SOMENTE um JSON válido — sem markdown, sem crases, sem texto antes ou depois.\r\n\r\nCONTEXTO\r\nO documento é a proposta/orçamento que um FORNECEDOR enviou para a empresa CONTOSO.\r\nExtraia apenas o que o FORNECEDOR informou no documento. NÃO deduza, NÃO complete\r\ncom conhecimento externo, NÃO invente.\r\n\r\nREGRAS DE PREENCHIMENTO\r\n- Campo de texto ou data não encontrado: \"\" (string vazia).\r\n- Campo numérico não encontrado: 0.\r\n- Datas: sempre \"YYYY-MM-DD\".\r\n- CNPJ: somente dígitos, sem pontos, barras ou traços (14 dígitos).\r\n- Valores: número puro, ponto como separador decimal, sem símbolo de moeda e sem\r\n  separador de milhar. Exemplo: 74000.00 — nunca \"R$ 74.000,00\".\r\n- moeda: \"BRL\" | \"USD\" | \"EUR\" | \"\" — deduza pelo símbolo (R$ = BRL, US$ ou $ = USD,\r\n  € = EUR). Se não houver símbolo nem menção, use \"\".\r\n- numero_proposta: o identificador da proposta/orçamento, como aparece no documento\r\n  (ex.: \"ORC-2026-0142\", \"PROP 2026/118\"). Se não houver, \"\".\r\n- prazo_execucao: a data-limite de execução/entrega do serviço. Se o documento disser\r\n  apenas um número de dias (ex.: \"prazo de 45 dias\"), converta a partir da data de\r\n  emissão da proposta. Se não der para calcular, \"\".\r\n- descricao_objeto: 1 a 3 frases descrevendo o objeto contratado, em português, sem\r\n  copiar a tabela de itens inteira.\r\n\r\nCAMPOS INTERNOS DA CONTOSO — ATENÇÃO\r\nprojeto, centro_custo_sugerido, conta_contabil_sugerida e ordem_interna_sugerida são\r\ninformação INTERNA do cliente. A maioria das propostas NÃO traz esses dados.\r\n- Só preencha se o valor estiver LITERALMENTE escrito no documento.\r\n- Se não estiver escrito, deixe \"\" — isso é o comportamento CORRETO e esperado.\r\n- Nunca adivinhe centro de custo, conta contábil ou projeto a partir do assunto.\r\n\r\nCONTROLE DE QUALIDADE\r\n- needs_review: true se qualquer campo de fornecedor (fornecedor_nome,\r\n  fornecedor_cnpj, numero_proposta, valor_total, moeda, prazo_execucao,\r\n  descricao_objeto) ficou vazio ou zerado. Caso contrário false.\r\n- campos_faltantes: ARRAY DE STRING com os nomes dos campos de fornecedor que ficaram\r\n  vazios. É PROIBIDO retornar objetos dentro do array. Exemplo correto:\r\n  \"campos_faltantes\": [\"numero_proposta\",\"prazo_execucao\"]\r\n  Nunca use { \"item\": \"...\" }.\r\n- resumo_pendencias_ptbr: uma frase curta em português dizendo o que não foi\r\n  encontrado. Se não faltar nada, \"\".\r\n\r\nRETORNE EXATAMENTE ESTE JSON (mesmas chaves, mesmos tipos):\r\n{\r\n  \"descricao_objeto\": \"\",\r\n  \"fornecedor_nome\": \"\",\r\n  \"fornecedor_cnpj\": \"\",\r\n  \"numero_proposta\": \"\",\r\n  \"valor_total\": 0,\r\n  \"moeda\": \"\",\r\n  \"prazo_execucao\": \"\",\r\n  \"data_emissao\": \"\",\r\n  \"condicao_pagamento\": \"\",\r\n  \"projeto\": \"\",\r\n  \"centro_custo_sugerido\": \"\",\r\n  \"conta_contabil_sugerida\": \"\",\r\n  \"ordem_interna_sugerida\": \"\",\r\n  \"needs_review\": false,\r\n  \"campos_faltantes\": [],\r\n  \"resumo_pendencias_ptbr\": \"\"\r\n}\r\n"
+    }
+  ],
+  "definitions": {
+    "inputs": [
+      {
+        "id": "Document_input",
+        "text": "Document_input",
+        "type": "document"
+      }
+    ],
+    "formulas": [],
+    "data": [],
+    "output": {
+      "formats": [
+        "json"
+      ],
+      "jsonSchema": {
+        "type": "object",
+        "properties": {
+          "descricao_objeto": {
+            "type": "string"
+          },
+          "fornecedor_nome": {
+            "type": "string"
+          },
+          "fornecedor_cnpj": {
+            "type": "string"
+          },
+          "numero_proposta": {
+            "type": "string"
+          },
+          "valor_total": {
+            "type": "number"
+          },
+          "moeda": {
+            "type": "string"
+          },
+          "prazo_execucao": {
+            "type": "string"
+          },
+          "data_emissao": {
+            "type": "string"
+          },
+          "condicao_pagamento": {
+            "type": "string"
+          },
+          "projeto": {
+            "type": "string"
+          },
+          "centro_custo_sugerido": {
+            "type": "string"
+          },
+          "conta_contabil_sugerida": {
+            "type": "string"
+          },
+          "ordem_interna_sugerida": {
+            "type": "string"
+          },
+          "needs_review": {
+            "type": "boolean"
+          },
+          "campos_faltantes": {
+            "type": "array"
+          },
+          "resumo_pendencias_ptbr": {
+            "type": "string"
+          }
+        }
+      },
+      "jsonExamples": [
+        {
+          "descricao_objeto": "",
+          "fornecedor_nome": "",
+          "fornecedor_cnpj": "",
+          "numero_proposta": "",
+          "valor_total": 0,
+          "moeda": "",
+          "prazo_execucao": "",
+          "data_emissao": "",
+          "condicao_pagamento": "",
+          "projeto": "",
+          "centro_custo_sugerido": "",
+          "conta_contabil_sugerida": "",
+          "ordem_interna_sugerida": "",
+          "needs_review": false,
+          "campos_faltantes": [],
+          "resumo_pendencias_ptbr": ""
+        }
+      ],
+      "isCustomUserFormat": true
+    }
+  },
+  "modelParameters": {
+    "modelType": "gpt-41-mini",
+    "gptParameters": {
+      "temperature": 0
+    }
+  },
+  "settings": {
+    "recordRetrievalLimit": 30,
+    "shouldPreserveRecordLinks": null,
+    "runtime": null
+  },
+  "code": "",
+  "signature": ""
+}

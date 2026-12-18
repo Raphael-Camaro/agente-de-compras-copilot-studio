@@ -1,0 +1,15 @@
+<botcomponent schemaname="mspva_f014b042-de92-4811-82f4-25d68fd5b206">
+  <category>Testing</category>
+  <componenttype>19</componenttype>
+  <description>O link da solicitação gerada fica disponível para download?</description>
+  <iscustomizable>0</iscustomizable>
+  <name>O link da solicitação gerada fica disponível para download?</name>
+  <parentbotcomponentid>
+    <schemaname>mspva_4c863007-bdc2-485c-a4ee-254d639caf23</schemaname>
+  </parentbotcomponentid>
+  <parentbotid>
+    <schemaname>cam_AgentedeCompras</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>

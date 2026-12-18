@@ -1,0 +1,7 @@
+kind: EvaluationData
+rows:
+  - source: Manual
+    input: Quais informações internas da Contoso preciso te passar para gerar a solicitação de compra?
+
+extensionData:
+  displayOrder: "1787282867232"

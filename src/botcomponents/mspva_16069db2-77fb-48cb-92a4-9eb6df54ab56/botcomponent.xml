@@ -1,0 +1,15 @@
+<botcomponent schemaname="mspva_16069db2-77fb-48cb-92a4-9eb6df54ab56">
+  <category>Testing</category>
+  <componenttype>19</componenttype>
+  <description>Acabei de receber uma proposta comercial do Fornecedor Alfa Ltda em PDF. Como faço para iniciar uma solicitação de compra?</description>
+  <iscustomizable>0</iscustomizable>
+  <name>Acabei de receber uma proposta comercial do Fornecedor Alfa Ltda em PDF. Como faço para iniciar uma solicitação de compra?</name>
+  <parentbotcomponentid>
+    <schemaname>mspva_4c863007-bdc2-485c-a4ee-254d639caf23</schemaname>
+  </parentbotcomponentid>
+  <parentbotid>
+    <schemaname>cam_AgentedeCompras</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>

@@ -1,0 +1,14 @@
+kind: TaskDialog
+outputs:
+  - propertyName: numero_solicitacao
+  - propertyName: link_documento
+
+action:
+  kind: InvokeFlowTaskAction
+  flowId: 547f7a4c-c49c-f111-b8dd-7ced8db115df
+  connectionProperties:
+    $kind: ConnectionProperties
+    diagnostics:
+    mode: Invoker
+
+outputMode: All

@@ -1,0 +1,7 @@
+kind: EvaluationData
+rows:
+  - source: Manual
+    input: Posso corrigir o valor total extraído do PDF? O número está diferente do que consta no documento.
+
+extensionData:
+  displayOrder: "1787282867234"

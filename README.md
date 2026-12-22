@@ -9,6 +9,12 @@
 [![Ler o artigo](https://img.shields.io/badge/ler-artigo%20no%20LinkedIn-6e7781)](https://www.linkedin.com/pulse/agente-de-compras-microsoft-copilot-studio-extra%C3%A7%C3%A3o-propostas-camaro-3yj3f/)
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-6e7781)](LICENSE)
 
+[![Site](https://img.shields.io/badge/site-camarotecnologia.com-111111?style=for-the-badge)](https://www.camarotecnologia.com)
+[![LinkedIn](https://img.shields.io/badge/linkedin-Raphael%20Camaro-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/raphael-camaro-powerplatform)
+[![Zap do comercial](https://img.shields.io/badge/Zap-(11)%2091944--0800-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](https://wa.me/5511919440800)
+[![E-mail do comercial](https://img.shields.io/badge/e--mail-comercial%40camarotecnologia.com-555555?style=for-the-badge&logo=maildotru&logoColor=white)](mailto:comercial@camarotecnologia.com)
+[![YouTube](https://img.shields.io/badge/youtube-Camaro%20Tecnologia-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/@camarotecnologia)
+
 Fala aí, camarada!
 
 Este é o agente que eu construí ao vivo no primeiro dia da Semana Copilot. Deixei tudo aqui para você baixar, importar no seu ambiente e abrir peça por peça.
@@ -121,6 +127,18 @@ O flow vem com endereços de exemplo (`contoso.sharepoint.com`) que você precis
 Raphael Camaro, da [Camaro Tecnologia](https://www.camarotecnologia.com). Mais agentes e conteúdo no meu [perfil do GitHub](https://github.com/Raphael-Camaro), no [LinkedIn](https://www.linkedin.com/in/raphael-camaro-powerplatform) e no [YouTube](https://www.youtube.com/@camarotecnologia).
 
 Se este material te ajudou, deixa uma estrela no repositório e me conta o que você construiu com ele.
+
+## Fale com a gente
+
+Quer isso rodando na sua empresa? A Camaro Tecnologia é Microsoft Solutions Partner em Copilot Studio e Power Platform.
+
+[![Site](https://img.shields.io/badge/site-camarotecnologia.com-111111?style=for-the-badge)](https://www.camarotecnologia.com)
+[![Zap do comercial](https://img.shields.io/badge/Zap-(11)%2091944--0800-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](https://wa.me/5511919440800)
+[![E-mail do comercial](https://img.shields.io/badge/e--mail-comercial%40camarotecnologia.com-555555?style=for-the-badge&logo=maildotru&logoColor=white)](mailto:comercial@camarotecnologia.com)
+
+[![Raphael no LinkedIn](https://img.shields.io/badge/seguir-Raphael%20Camaro-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/raphael-camaro-powerplatform)
+[![Camaro no LinkedIn](https://img.shields.io/badge/seguir-Camaro%20Tecnologia-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/company/camaro-tecnologia)
+[![YouTube](https://img.shields.io/badge/inscrever--se-YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/@camarotecnologia)
 
 ## Licença
 

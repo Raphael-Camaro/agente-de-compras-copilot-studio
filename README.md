@@ -10,10 +10,11 @@
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-6e7781)](LICENSE)
 
 [![Site](https://img.shields.io/badge/site-camarotecnologia.com-111111?style=for-the-badge)](https://www.camarotecnologia.com)
-[![LinkedIn](https://img.shields.io/badge/linkedin-Raphael%20Camaro-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/raphael-camaro-powerplatform)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Raphael%20Camaro-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/raphael-camaro-powerplatform)
+[![LinkedIn da Camaro](https://img.shields.io/badge/LinkedIn-Camaro%20Tecnologia-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/company/90780098)
 [![Zap do comercial](https://img.shields.io/badge/Zap-(11)%2091944--0800-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](https://wa.me/5511919440800)
 [![E-mail do comercial](https://img.shields.io/badge/e--mail-comercial%40camarotecnologia.com-555555?style=for-the-badge&logo=maildotru&logoColor=white)](mailto:comercial@camarotecnologia.com)
-[![YouTube](https://img.shields.io/badge/youtube-Camaro%20Tecnologia-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/@camarotecnologia)
+[![YouTube](https://img.shields.io/badge/YouTube-Camaro%20Tecnologia-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/@camarotecnologia)
 
 Fala aí, camarada!
 
@@ -136,9 +137,9 @@ Quer isso rodando na sua empresa? A Camaro Tecnologia é Microsoft Solutions Par
 [![Zap do comercial](https://img.shields.io/badge/Zap-(11)%2091944--0800-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](https://wa.me/5511919440800)
 [![E-mail do comercial](https://img.shields.io/badge/e--mail-comercial%40camarotecnologia.com-555555?style=for-the-badge&logo=maildotru&logoColor=white)](mailto:comercial@camarotecnologia.com)
 
-[![Raphael no LinkedIn](https://img.shields.io/badge/seguir-Raphael%20Camaro-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/raphael-camaro-powerplatform)
-[![Camaro no LinkedIn](https://img.shields.io/badge/seguir-Camaro%20Tecnologia-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/company/camaro-tecnologia)
-[![YouTube](https://img.shields.io/badge/inscrever--se-YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/@camarotecnologia)
+[![Raphael no LinkedIn](https://img.shields.io/badge/LinkedIn-Raphael%20Camaro-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/raphael-camaro-powerplatform)
+[![Camaro no LinkedIn](https://img.shields.io/badge/LinkedIn-Camaro%20Tecnologia-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/company/90780098)
+[![YouTube](https://img.shields.io/badge/YouTube-Camaro%20Tecnologia-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/@camarotecnologia)
 
 ## Licença
 
